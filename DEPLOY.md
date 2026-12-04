@@ -34,7 +34,7 @@ Every push to `main` that touches `app/**` or the deployment workflow runs the w
 1. Open <https://dashboard.render.com/blueprints> and sign in with GitHub.
 2. **New Blueprint Instance** → choose the `Marcinho11-dort/IWishthiseds` repository → **Apply**.
 3. Wait for the first build (a few minutes). The service URL looks like
-   `https://agropulse-uz-api.onrender.com`.
+   `https://agropulse-uz-api-jdfq.onrender.com`.
 4. Check it: `https://<service>.onrender.com/api/health` must return `{"ok":true,...}`.
 5. Optional: add `GEMINI_API_KEY` in the service's Environment tab to enable live AI chat,
    vision and speech-to-text. Without it the assistant runs as an explicit test double.
@@ -48,7 +48,7 @@ Free plan notes:
 
 ## 3. Connect the two
 
-The backend is live at `https://agropulse-uz-api.onrender.com` and the workflow already builds the
+The backend is live at `https://agropulse-uz-api-jdfq.onrender.com` and the workflow already builds the
 frontend against it (the `VITE_API_BASE` fallback in `.github/workflows/deploy-pages.yml`).
 
 To point the frontend at a different backend, set the repository variable `VITE_API_BASE`
