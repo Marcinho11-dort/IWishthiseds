@@ -1,0 +1,8 @@
+cd C:\project\Urban-Heat-Lab
+git status
+git pull --rebase origin main
+git add app\src\pages\ИмяФайла.tsx
+git add .
+git status
+git commit -m "Кратко описать изменение"
+git push origin main
