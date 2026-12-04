@@ -13,10 +13,11 @@ Pages origin through CORS.
 
 ## 1. Frontend — GitHub Pages (automated)
 
-Every push to `main` that touches `app/**` runs the workflow, builds with `VITE_BASE=/hacakton/`
-and publishes `app/dist`.
+Every push to `main` that touches `app/**` or the deployment workflow runs the workflow. It derives
+`VITE_BASE` from the repository name and publishes `app/dist`.
 
-- URL: <https://stich101.github.io/hacakton/>
+- Repository: <https://github.com/Marcinho11-dort/IWishthiseds>
+- URL: <https://marcinho11-dort.github.io/IWishthiseds/>
 - The repository's Pages source must be **GitHub Actions** (`build_type: workflow`), not
   *Deploy from a branch*. With the branch source, Jekyll renders `README.md` as the homepage and
   overwrites the app on every push.
@@ -24,14 +25,14 @@ and publishes `app/dist`.
   (Settings → Secrets and variables → Actions → Variables). When it is empty the app calls `/api`
   on its own origin, which only works behind the dev proxy.
 - `app/scripts/spa-fallback.mjs` copies `index.html` to `404.html` so deep links such as
-  `/hacakton/map` still boot the router (Pages answers them with a 404 status but the app renders).
+  `/IWishthiseds/map` still boot the router (Pages answers them with a 404 status but the app renders).
 
 ## 2. Backend — Render (one-time, ~2 minutes)
 
 `render.yaml` is a blueprint for the Docker image in `Dockerfile`.
 
 1. Open <https://dashboard.render.com/blueprints> and sign in with GitHub.
-2. **New Blueprint Instance** → choose the `Stich101/hacakton` repository → **Apply**.
+2. **New Blueprint Instance** → choose the `Marcinho11-dort/IWishthiseds` repository → **Apply**.
 3. Wait for the first build (a few minutes). The service URL looks like
    `https://agropulse-uz-api.onrender.com`.
 4. Check it: `https://<service>.onrender.com/api/health` must return `{"ok":true,...}`.
@@ -54,8 +55,8 @@ To point the frontend at a different backend, set the repository variable `VITE_
 (Settings → Secrets and variables → Actions → Variables) — it overrides the default — and re-run the
 workflow (Actions → *Deploy app to GitHub Pages* → Run workflow).
 
-The backend must list the Pages origin in `CORS_ORIGINS`. `render.yaml` already sets
-`https://stich101.github.io`; add more origins comma-separated if you use a custom domain.
+The backend must list the Pages origin in `CORS_ORIGINS`. `render.yaml` includes
+`https://marcinho11-dort.github.io` and the previous `https://stich101.github.io` origin.
 
 ## Local development
 

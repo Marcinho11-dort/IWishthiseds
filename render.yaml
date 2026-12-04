@@ -15,7 +15,7 @@ services:
     envVars:
       # The GitHub Pages origin of the frontend (no path, no trailing slash).
       - key: CORS_ORIGINS
-        value: https://stich101.github.io
+        value: https://marcinho11-dort.github.io,https://stich101.github.io
       - key: LLM_PROVIDER
         value: auto
       - key: TTS_PROVIDER
