@@ -152,7 +152,7 @@ def test_ingest_preview_provenance_and_1based_errors():
     assert prev["provenance_summary"]["synthesized_12m_ndvi_count"] == 1
     assert "water_sources" in prev["provenance_summary"]["missing"]
     # Preview must NOT alter active store
-    assert store.active.version == "uz-pasture-v2.0"
+    assert store.active.version == "uz-pasture-v2.1"
 
     # CSV error on 2nd data row -> 1-based data row index "Row 2:"
     bad_csv = (
@@ -879,6 +879,33 @@ def test_sqlite_visits_migration_drought_stress_lru_and_telegram(tmp_path, monke
     r_del = c.delete(f"/api/visits/{vid}")
     assert r_del.status_code == 200
     assert all(v["id"] != vid for v in c.get("/api/visits?pasture_id=zaamin_alpine").json()["visits"])
+
+    # 8. Security checks: visits IDOR overwrite prevention, photo_b64 validation, tile bounds
+    r_bad_photo = c.post(
+        "/api/visits",
+        json={
+            "pasture_id": "zaamin_alpine",
+            "visit_date": "2026-11-24",
+            "water_status": "available",
+            "note": "XSS test",
+            "photo_b64": "data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==",
+        },
+    )
+    assert r_bad_photo.status_code == 400
+    r_idor = c.post(
+        "/api/visits",
+        json={
+            "id": tg_visits[0]["id"],
+            "pasture_id": "zaamin_alpine",
+            "visit_date": "2026-11-24",
+            "water_status": "dry",
+            "note": "Attempt overwrite",
+        },
+    )
+    assert r_idor.status_code == 200
+    assert r_idor.json()["visit"]["id"] != tg_visits[0]["id"]
+    assert c.get("/api/tiles/satellite/2/99/0").status_code == 400
+    assert c.get("/api/tiles/dem/2/0/99").status_code == 400
 
 
 def test_open_science_free_apis_and_cdse_multi_index(tmp_path, monkeypatch):

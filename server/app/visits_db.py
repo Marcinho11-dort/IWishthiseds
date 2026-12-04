@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import re
 import sqlite3
 import tempfile
 import uuid
@@ -12,6 +13,8 @@ from typing import Any
 from .config import cfg
 
 VALID_WATER_STATUS = {"unknown", "available", "dry"}
+_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_PHOTO_DATA_URL_RE = re.compile(r"^data:image/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$", re.IGNORECASE)
 
 
 def db_path() -> Path:
@@ -78,11 +81,13 @@ def add_visit(payload: dict[str, Any]) -> dict[str, Any]:
     water = str(payload.get("water_status") or "unknown").strip().lower()
     if water not in VALID_WATER_STATUS:
         water = "unknown"
-    vid = str(payload.get("id") or f"v_{uuid.uuid4().hex[:12]}").strip()[:64]
-    dataset_version = str(payload.get("dataset_version") or "uz-pasture-v2.0").strip()[:64]
+    vid = f"v_{uuid.uuid4().hex[:12]}"
+    dataset_version = str(payload.get("dataset_version") or "uz-pasture-v2.1").strip()[:64]
     pasture_id = str(payload.get("pasture_id") or "").strip()[:80]
     pasture_name = str(payload.get("pasture_name") or pasture_id).strip()[:160]
     visit_date = str(payload.get("visit_date") or datetime.now(timezone.utc).strftime("%Y-%m-%d")).strip()[:20]
+    if not _DATE_RE.match(visit_date):
+        raise ValueError("visit_date must match YYYY-MM-DD.")
     raw_h = payload.get("grass_height_cm")
     grass_height_cm = None if raw_h in (None, "") else round(max(0.0, min(300.0, float(raw_h))), 1)
     note = str(payload.get("note") or "").strip()[:1500]
@@ -93,6 +98,8 @@ def add_visit(payload: dict[str, Any]) -> dict[str, Any]:
     photo_b64 = str(payload.get("photo_b64") or "").strip()
     if len(photo_b64) > 450_000:
         raise ValueError("photo_b64 exceeds 450,000 characters limit.")
+    if photo_b64 and not _PHOTO_DATA_URL_RE.match(photo_b64):
+        raise ValueError("photo_b64 must be a base64 jpeg/png/webp image data URL.")
     source = str(payload.get("source") or "web").strip()[:32]
     author = str(payload.get("author") or "pastoralist").strip()[:80]
     created_at = str(payload.get("created_at") or datetime.now(timezone.utc).isoformat()).strip()[:48]
@@ -100,7 +107,7 @@ def add_visit(payload: dict[str, Any]) -> dict[str, Any]:
     with _connect() as conn:
         conn.execute(
             """
-            INSERT OR REPLACE INTO field_visits
+            INSERT INTO field_visits
             (id, dataset_version, pasture_id, pasture_name, visit_date, grass_height_cm,
              water_status, note, lat, lon, photo_b64, source, author, created_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)

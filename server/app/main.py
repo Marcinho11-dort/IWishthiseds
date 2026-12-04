@@ -170,7 +170,8 @@ async def get_science_profile(pasture_id: str, month: int | None = Query(default
 
 @app.get("/api/tiles/satellite/{z}/{x}/{y}")
 async def proxy_satellite_tile(z: int, x: int, y: int):
-    if not (0 <= z <= 16 and x >= 0 and y >= 0):
+    max_coord = (1 << z) if 0 <= z <= 16 else 0
+    if not (0 <= z <= 16 and 0 <= x < max_coord and 0 <= y < max_coord):
         raise HTTPException(400, "Invalid tile coordinates")
     cache_dir = cfg.STORAGE / "tile_cache" / "sat"
     cache_dir.mkdir(parents=True, exist_ok=True)
@@ -190,7 +191,8 @@ async def proxy_satellite_tile(z: int, x: int, y: int):
 
 @app.get("/api/tiles/dem/{z}/{x}/{y}")
 async def proxy_dem_tile(z: int, x: int, y: int):
-    if not (0 <= z <= 15 and x >= 0 and y >= 0):
+    max_coord = (1 << z) if 0 <= z <= 15 else 0
+    if not (0 <= z <= 15 and 0 <= x < max_coord and 0 <= y < max_coord):
         raise HTTPException(400, "Invalid DEM coordinates")
     cache_dir = cfg.STORAGE / "tile_cache" / "dem"
     cache_dir.mkdir(parents=True, exist_ok=True)
@@ -978,7 +980,6 @@ def create_field_visit(body: VisitCreateBody):
         zone = {"id": body.pasture_id, "name": body.pasture_id}
     try:
         saved = visits_db.add_visit({
-            "id": body.id,
             "dataset_version": body.dataset_version or store.active.version,
             "pasture_id": zone["id"],
             "pasture_name": zone["name"],

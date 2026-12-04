@@ -18,6 +18,7 @@ function escHtml(v: string | number | null | undefined): string {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
 }
 
 function waterSummaryText(detail: PastureSnapshot): string {

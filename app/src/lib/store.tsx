@@ -119,12 +119,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [scienceProfile, setScienceProfile] = useState<ScienceProfile | null>(null)
   const [fieldMode, setFieldMode] = useState<FieldMode>('roam')
   const [terrain3d, setTerrain3d] = useState(true)
-  const [compareTargetId, setCompareTargetId] = useState(sharedView?.compareTargetId ?? 'central_kyzylkum')
+  const [compareTargetId, setCompareTargetIdState] = useState(sharedView?.compareTargetId ?? 'central_kyzylkum')
   const [compareResult, setCompareResult] = useState<CompareResult | null>(null)
   const [previousSimulation, setPreviousSimulation] = useState<PreviousSimulationSnapshot | null>(null)
   const [indexSyncing, setIndexSyncing] = useState(false)
   const [cameraTarget, setCameraTarget] = useState<CameraTarget | null>(null)
   const camSeq = useRef(0)
+  const userSelectedPastureRef = useRef(false)
+  const userSelectedCompareRef = useRef(false)
+  const setCompareTargetId = useCallback((id: string) => {
+    userSelectedCompareRef.current = true
+    setCompareTargetIdState(id)
+  }, [])
 
   const [slotLoading, setSlotLoading] = useState<Record<StoreSlotKey, boolean>>({
     detail: false,
@@ -246,6 +252,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [index])
 
   const selectPasture = useCallback((id: string, fly = true) => {
+    userSelectedPastureRef.current = true
     setSelectedId(id)
     if (fly) flyToPasture(id)
   }, [flyToPasture])
@@ -279,11 +286,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const selected = idx.pastures.find(p => p.id === sharedView?.pastureId)
           ?? idx.pastures.find(p => p.id === 'zaamin_alpine')
           ?? idx.pastures[0]
-        if (selected) {
+        if (selected && !userSelectedPastureRef.current) {
           setSelectedId(selected.id)
-          const compare = idx.pastures.find(p => p.id === sharedView?.compareTargetId && p.id !== selected.id)
-            ?? idx.pastures.find(p => p.id !== selected.id)
-          if (compare) setCompareTargetId(compare.id)
+          if (!userSelectedCompareRef.current) {
+            const compare = idx.pastures.find(p => p.id === sharedView?.compareTargetId && p.id !== selected.id)
+              ?? idx.pastures.find(p => p.id !== selected.id)
+            if (compare) setCompareTargetIdState(compare.id)
+          }
         }
       } catch {
         // The startup screen offers a retry when the dataset cannot be loaded.

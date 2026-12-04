@@ -538,7 +538,14 @@ export function PastureMap() {
       btn.style.zIndex = p.id === selectedId ? '10' : '5'
       btn.setAttribute('data-pasture-id', p.id)
       const dotColor = p.ndvi >= 0.48 ? '#34d399' : p.ndvi >= 0.25 ? '#fbbf24' : '#f87171'
-      btn.innerHTML = `<span style="width:7px;height:7px;border-radius:50%;background:${p.id === selectedId ? '#04150d' : dotColor};display:inline-block"></span><span>${p.name.split(' ')[0]}</span><span style="font-family:var(--font-mono);opacity:0.88">${p.ndvi.toFixed(2)}</span>`
+      const dot = document.createElement('span')
+      dot.style.cssText = `width:7px;height:7px;border-radius:50%;background:${p.id === selectedId ? '#04150d' : dotColor};display:inline-block`
+      const nameSpan = document.createElement('span')
+      nameSpan.textContent = p.name.split(' ')[0]
+      const ndviSpan = document.createElement('span')
+      ndviSpan.style.cssText = 'font-family:var(--font-mono);opacity:0.88'
+      ndviSpan.textContent = p.ndvi.toFixed(2)
+      btn.replaceChildren(dot, nameSpan, ndviSpan)
       btn.onclick = (e) => {
         e.stopPropagation()
         selectRef.current(p.id, true)
@@ -574,6 +581,7 @@ export function PastureMap() {
   // NURA 3D Tour & Visual Q&A live camera choreography (focuses zone elevation/water, orbits 3D mountains, or opens FIRMS radar)
   useEffect(() => {
     let retryTimer = 0
+    let orbitTimer = 0
     const applyAction = (det: {
       mode?: string
       pastureId?: string
@@ -615,7 +623,8 @@ export function PastureMap() {
           duration: 1550,
           essential: true,
         })
-        window.setTimeout(() => {
+        window.clearTimeout(orbitTimer)
+        orbitTimer = window.setTimeout(() => {
           mapRef.current?.easeTo({ bearing: -24, pitch: 60, duration: 2100, essential: true })
         }, 1600)
       } else if (mode === 'firms') {
@@ -669,6 +678,7 @@ export function PastureMap() {
     window.addEventListener('nura:map-action', onNuraMap)
     return () => {
       window.clearTimeout(retryTimer)
+      window.clearTimeout(orbitTimer)
       window.removeEventListener('nura:map-action', onNuraMap)
     }
   }, [setTerrain3d])

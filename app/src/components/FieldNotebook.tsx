@@ -35,6 +35,11 @@ interface QueuedVisit {
 
 const QUEUE_KEY = 'agropulse.visit.queue.v1'
 
+function safePhotoDataUrl(url: string | null | undefined): string | null {
+  if (!url || typeof url !== 'string') return null
+  return /^data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+$/i.test(url.trim()) ? url.trim() : null
+}
+
 function readQueue(): QueuedVisit[] {
   try {
     const raw = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]')
@@ -90,7 +95,7 @@ function mergeVisits(localItems: Visit[], remoteItems: FieldVisitRecord[]): Visi
       note: rem.note || '',
       lat: rem.lat ?? null,
       lon: rem.lon ?? null,
-      photoDataUrl: rem.photo_b64 || null,
+      photoDataUrl: safePhotoDataUrl(rem.photo_b64),
       source: rem.source === 'telegram' ? 'telegram' : 'web',
       synced: true,
     }
@@ -398,7 +403,7 @@ export function FieldNotebook({ zone, name, version }: { zone: string; name: str
           </button>
           <input ref={photoInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => void handlePhoto(e)} />
           {gpsMsg && <span style={{ fontSize: '0.73rem', color: gps ? '#6ee7b7' : '#fca5a5', fontFamily: 'var(--font-mono)' }}>{gpsMsg}</span>}
-          {photoDataUrl && <img src={photoDataUrl} alt="" style={{ width: 34, height: 34, borderRadius: 6, objectFit: 'cover', border: '1px solid var(--border-strong)' }} />}
+          {safePhotoDataUrl(photoDataUrl) && <img src={safePhotoDataUrl(photoDataUrl)!} alt="" style={{ width: 34, height: 34, borderRadius: 6, objectFit: 'cover', border: '1px solid var(--border-strong)' }} />}
         </div>
 
         <button className="btn-primary visit-wide" type="submit">
@@ -446,7 +451,7 @@ export function FieldNotebook({ zone, name, version }: { zone: string; name: str
               {t('conditions.water')} · {t('conditions.' + v.water)}
             </span>
             {v.note && <p>{v.note}</p>}
-            {v.photoDataUrl && <img src={v.photoDataUrl} alt="" style={{ marginTop: 6, maxWidth: 160, maxHeight: 110, borderRadius: 8, objectFit: 'cover', border: '1px solid var(--border-subtle)' }} />}
+            {safePhotoDataUrl(v.photoDataUrl) && <img src={safePhotoDataUrl(v.photoDataUrl)!} alt="" style={{ marginTop: 6, maxWidth: 160, maxHeight: 110, borderRadius: 8, objectFit: 'cover', border: '1px solid var(--border-subtle)' }} />}
           </li>
         ))}
       </ul>

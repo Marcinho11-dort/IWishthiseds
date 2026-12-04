@@ -244,15 +244,19 @@ export function VisionDoctorPage() {
 
   // NURA 3D Tour live ExG laser wipe sweep demonstration
   useEffect(() => {
+    const timers: number[] = []
     const onNuraVision = () => {
       setViewMode('wipe')
       setWipePct(84)
-      window.setTimeout(() => setWipePct(45), 420)
-      window.setTimeout(() => setWipePct(18), 950)
-      window.setTimeout(() => setWipePct(52), 1650)
+      timers.push(window.setTimeout(() => setWipePct(45), 420))
+      timers.push(window.setTimeout(() => setWipePct(18), 950))
+      timers.push(window.setTimeout(() => setWipePct(52), 1650))
     }
     window.addEventListener('nura:vision-action', onNuraVision)
-    return () => window.removeEventListener('nura:vision-action', onNuraVision)
+    return () => {
+      timers.forEach((t) => window.clearTimeout(t))
+      window.removeEventListener('nura:vision-action', onNuraVision)
+    }
   }, [])
 
   const handleFileUpload = (file: File) => {

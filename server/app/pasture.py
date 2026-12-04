@@ -6,6 +6,7 @@ import hashlib
 import io
 import json
 import math
+import re
 import time
 import uuid
 from dataclasses import dataclass
@@ -1013,6 +1014,8 @@ class PastureStore:
                 features = parsed.get("features") or []
                 if not isinstance(features, list) or not features:
                     raise PastureError("empty_upload", "GeoJSON FeatureCollection has no features.")
+                if len(features) > 500:
+                    raise PastureError("upload_too_large", "Upload exceeds maximum of 500 GeoJSON features.")
                 for idx, feat in enumerate(features, start=1):
                     props = (feat or {}).get("properties") or {}
                     geom = (feat or {}).get("geometry")
@@ -1068,7 +1071,8 @@ class PastureStore:
                     if raw_area is not None:
                         from_user.append("area_ha")
 
-                    pid = str(props.get("id") or f"up_{idx}")
+                    raw_pid = str(props.get("id") or f"up_{idx}")
+                    pid = re.sub(r"[^a-zA-Z0-9_-]", "_", raw_pid).strip("_")[:64] or f"up_{idx}"
                     zname = str(props.get("name") or props.get("region") or f"Pasture Zone {idx}")
                     waters = _parse_water_from_props(pid, zname, props)
                     if waters:
@@ -1106,6 +1110,8 @@ class PastureStore:
             if not reader.fieldnames:
                 raise PastureError("invalid_csv", "CSV header row is missing.")
             for idx, row in enumerate(reader, start=1):
+                if idx > 500:
+                    raise PastureError("upload_too_large", "CSV upload exceeds maximum of 500 rows.")
                 norm = {k.strip().lower(): (v or "").strip() for k, v in row.items() if k}
                 lon_str = norm.get("lon") or norm.get("longitude") or norm.get("x") or ""
                 lat_str = norm.get("lat") or norm.get("latitude") or norm.get("y") or ""
@@ -1174,7 +1180,8 @@ class PastureStore:
                 if raw_area is not None:
                     from_user.append("area_ha")
 
-                pid = norm.get("id") or f"csv_{idx}"
+                raw_pid = norm.get("id") or f"csv_{idx}"
+                pid = re.sub(r"[^a-zA-Z0-9_-]", "_", raw_pid).strip("_")[:64] or f"csv_{idx}"
                 zname = norm.get("name") or f"Zone {idx}"
                 waters = _parse_water_from_props(pid, zname, norm)
                 if waters:

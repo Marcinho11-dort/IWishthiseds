@@ -7,6 +7,7 @@ function escHtml(v: string | number | null | undefined): string {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
 }
 
 const MONTHS_BY_LANG: Record<Lang, string[]> = {
@@ -205,7 +206,7 @@ export function openOfficialAuditPdf(
   const reportTitle = isDemo ? L.demoBadge : L.realBadge
 
   const html = `<!doctype html>
-<html lang="${lang}">
+<html lang="${escHtml(lang)}">
 <head>
   <meta charset="utf-8" />
   <title>AgroPulse ${isDemo ? 'Demo' : 'Survey'} Report — ${escHtml(detail.name)}</title>
@@ -338,4 +339,5 @@ export function openOfficialAuditPdf(
   win.document.open()
   win.document.write(html)
   win.document.close()
+  win.opener = null
 }

@@ -1610,15 +1610,51 @@ input[type="range"].ag-slider:focus-visible {
     gap: 4px;
   }
 
-  .lang-switcher button {
-    padding: 3px 6px;
-    font-size: 0.68rem;
+  .mobile-brand-link {
+    gap: 4px !important;
   }
 
+  .mobile-brand-link span:last-child {
+    font-size: 0.78rem !important;
+  }
+
+  .lang-switcher button {
+    padding: 3px 4px;
+    font-size: 0.63rem;
+  }
+
+  .nav-share,
   .nav-tour,
   [data-testid="nav-auth-btn"],
   .mobile-menu-btn {
-    padding: 4px 6px !important;
+    padding: 4px 5px !important;
+  }
+}
+
+@media (max-width: 355px) {
+  .site-navbar {
+    gap: 2px;
+    padding: 4px 5px;
+  }
+
+  .mobile-brand-link .brand-dot {
+    display: none;
+  }
+
+  .mobile-brand-link span:last-child {
+    font-size: 0.73rem !important;
+  }
+
+  .lang-switcher button {
+    padding: 2px 3.5px;
+    font-size: 0.6rem;
+  }
+
+  .nav-share,
+  .nav-tour,
+  [data-testid="nav-auth-btn"],
+  .mobile-menu-btn {
+    padding: 3px 4px !important;
   }
 }
 
