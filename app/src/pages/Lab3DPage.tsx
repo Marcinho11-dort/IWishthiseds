@@ -681,40 +681,40 @@ export function Lab3DPage() {
 
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.76rem', marginBottom: 4 }}>
-                <span>Topsoil (0–7cm): {sm0.toFixed(2)} m³/m³</span>
+                <span>{t('lab.topsoil')}: {sm0.toFixed(2)} m³/m³</span>
                 <span style={{ color: '#38bdf8', fontFamily: 'var(--font-mono)' }}>{moistureGaugePct}% PAW</span>
               </div>
               <div style={{ height: 9, borderRadius: 99, background: 'rgba(255,255,255,0.08)', overflow: 'hidden' }}>
                 <div style={{ width: `${moistureGaugePct}%`, height: '100%', background: 'linear-gradient(90deg, #f59e0b, #38bdf8)', transition: 'width 0.35s ease' }} />
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.76rem', margin: '8px 0 4px' }}>
-                <span>Subsoil (7–28cm): {sm28.toFixed(2)} m³/m³</span>
+                <span>{t('lab.subsoil')}: {sm28.toFixed(2)} m³/m³</span>
                 <span style={{ color: '#6ee7b7', fontFamily: 'var(--font-mono)' }}>{subsoilGaugePct}% PAW</span>
               </div>
               <div style={{ height: 9, borderRadius: 99, background: 'rgba(255,255,255,0.08)', overflow: 'hidden' }}>
                 <div style={{ width: `${subsoilGaugePct}%`, height: '100%', background: 'linear-gradient(90deg, #10b981, #0ea5e9)', transition: 'width 0.35s ease' }} />
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: 4, fontFamily: 'var(--font-mono)' }}>
-                <span>Wilting {wilting.toFixed(2)} m³/m³</span>
-                <span>Field Cap {capacity.toFixed(2)} m³/m³</span>
+                <span>{t('lab.wilting')}: {wilting.toFixed(2)} m³/m³</span>
+                <span>{t('lab.fieldCapacity')}: {capacity.toFixed(2)} m³/m³</span>
               </div>
             </div>
 
             <div className="metric-grid">
               <div className="metric-chip">
-                <div className="metric-chip-lbl">Organic Carbon</div>
+                <div className="metric-chip-lbl">{t('lab.organicCarbon')}</div>
                 <div className="metric-chip-val" style={{ color: '#6ee7b7' }}>{horizon?.organic_carbon_pct ?? 1.4}%</div>
               </div>
               <div className="metric-chip">
-                <div className="metric-chip-lbl">Bulk Density</div>
+                <div className="metric-chip-lbl">{t('lab.bulkDensity')}</div>
                 <div className="metric-chip-val">{horizon?.bulk_density_g_cm3 ?? 1.32} g/cm³</div>
               </div>
               <div className="metric-chip">
-                <div className="metric-chip-lbl">Erosion Rate</div>
+                <div className="metric-chip-lbl">{t('lab.erosionRate')}</div>
                 <div className="metric-chip-val" style={{ color: '#fbbf24' }}>{horizon?.erosion_tonnes_ha_yr ?? 2.4} t/ha/yr</div>
               </div>
               <div className="metric-chip">
-                <div className="metric-chip-lbl">Water Balance</div>
+                <div className="metric-chip-lbl">{t('lab.waterBalance')}</div>
                 <div className="metric-chip-val" style={{ color: (horizon?.water_balance_mm_day ?? -1) < -2 ? '#f87171' : '#38bdf8' }}>
                   {(horizon?.water_balance_mm_day ?? -1.2).toFixed(2)} mm/d
                 </div>

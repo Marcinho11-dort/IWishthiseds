@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { monthLabel, translate, type Lang } from './i18n'
+import { readSharedView } from './shareState'
 
 export type TtsEngine = 'edge' | 'cheerful' | 'gemini'
 
@@ -47,13 +48,15 @@ const DEFAULT_PREFS: UserPrefs = {
 
 function loadPrefs(): UserPrefs {
   try {
+    const sharedLang = typeof window !== 'undefined' ? readSharedView(window.location.search)?.lang : undefined
     const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return DEFAULT_PREFS
+    if (!raw) return sharedLang ? { ...DEFAULT_PREFS, lang: sharedLang, ttsEngine: defaultTtsEngineForLang(sharedLang) } : DEFAULT_PREFS
     const parsed = JSON.parse(raw) as Omit<Partial<UserPrefs>, 'ttsEngine'> & { ttsEngine?: string }
-    const lang: Lang =
+    const lang: Lang = sharedLang ?? (
       parsed.lang === 'uz' || parsed.lang === 'ru' || parsed.lang === 'kaa' || parsed.lang === 'en'
         ? parsed.lang
         : 'en'
+    )
     const rawEng = parsed.ttsEngine
     const ttsEngine: TtsEngine =
       rawEng === 'cheerful' || rawEng === 'fish'

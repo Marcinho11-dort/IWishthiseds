@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 
-export type AccountRole = 'guest' | 'pastoralist' | 'agronomist' | 'ministry' | 'admin'
+export type AccountRole = 'guest' | 'pastoralist' | 'agronomist' | 'ministry'
 
 export interface LocalAccount {
   id: string
@@ -45,17 +45,6 @@ function simpleHash(raw: string): string {
   return `h_${(h >>> 0).toString(16)}`
 }
 
-const DEFAULT_ADMIN: LocalAccount = {
-  id: 'usr_admin_root',
-  username: 'admin',
-  name: 'National Rangeland Admin',
-  email: 'admin@agropulse.uz',
-  passwordHash: simpleHash('AgroPulse2026!'),
-  role: 'admin',
-  region: 'Tashkent HQ',
-  createdAt: '2026-01-15T08:00:00Z',
-}
-
 const DEFAULT_SHEPHERD: LocalAccount = {
   id: 'usr_shepherd_demo',
   username: 'chopon',
@@ -70,19 +59,19 @@ const DEFAULT_SHEPHERD: LocalAccount = {
 function loadAccounts(): LocalAccount[] {
   try {
     const raw = localStorage.getItem(ACCOUNTS_KEY)
-    if (!raw) return [DEFAULT_ADMIN, DEFAULT_SHEPHERD]
+    if (!raw) return [DEFAULT_SHEPHERD]
     const list = JSON.parse(raw) as LocalAccount[]
-    if (!list.some((a) => a.username === 'admin')) return [DEFAULT_ADMIN, ...list]
-    return list
+    return Array.isArray(list) ? list.filter((account) => (account as { role?: string }).role !== 'admin') : [DEFAULT_SHEPHERD]
   } catch {
-    return [DEFAULT_ADMIN, DEFAULT_SHEPHERD]
+    return [DEFAULT_SHEPHERD]
   }
 }
 
 function loadSession(): SessionUser | null {
   try {
     const raw = localStorage.getItem(SESSION_KEY)
-    return raw ? (JSON.parse(raw) as SessionUser) : null
+    const session = raw ? (JSON.parse(raw) as SessionUser) : null
+    return (session as { role?: string } | null)?.role === 'admin' ? null : session
   } catch {
     return null
   }
@@ -211,7 +200,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           a.passwordHash === hashed,
       )
       if (!match) {
-        return { ok: false, error: 'Invalid credentials. Try admin / AgroPulse2026! or create a local account.' }
+        return { ok: false, error: 'Invalid credentials. Check your username and password or create an account.' }
       }
       setUser({
         id: match.id,
@@ -245,7 +234,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { ok: false, error: 'An account with this email already exists locally. Sign in instead.' }
       }
       const username = cleanEmail.split('@')[0].replace(/[^a-z0-9_]/g, '') || `user_${Date.now().toString(36)}`
-      const safeRole: AccountRole = role === 'admin' ? 'pastoralist' : role
+      const safeRole: AccountRole = (role as string) === 'admin' ? 'pastoralist' : role
       const acc: LocalAccount = {
         id: `usr_${Date.now().toString(36)}`,
         username,

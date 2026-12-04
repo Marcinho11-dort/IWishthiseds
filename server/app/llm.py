@@ -349,8 +349,8 @@ class MockLLM:
         if any(w in low for w in ("best", "worst", "degraded", "overgraz", "rank", "top")):
             order = "worst" if any(w in low for w in ("worst", "degrad", "overgraz")) else "best"
             return [("rankPastures", {"metric": "ndvi", "order": order})]
-        if any(w in low for w in ("map", "planner", "settings", "sources", "about", "admin", "conditions")):
-            for page in ("conditions", "map", "planner", "compare", "settings", "sources", "about", "admin"):
+        if any(w in low for w in ("map", "planner", "settings", "sources", "about", "conditions")):
+            for page in ("conditions", "map", "planner", "compare", "settings", "sources", "about"):
                 if page in low:
                     return [("navigate", {"route": page})]
         if found:

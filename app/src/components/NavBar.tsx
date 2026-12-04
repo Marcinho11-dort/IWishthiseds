@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { Menu, Play, User } from 'lucide-react'
+import { Menu, Play, Share2, User } from 'lucide-react'
 import { useAuth } from '../lib/auth'
 import type { Lang } from '../lib/i18n'
 import { usePrefs } from '../lib/prefs'
 import { useApp } from '../lib/store'
 import { ALL_SIDEBAR_ITEMS } from './AppSidebar'
+import { createSharedViewUrl } from '../lib/shareState'
 
 interface NavBarProps {
   onStartTour?: () => void
@@ -13,19 +14,66 @@ interface NavBarProps {
 }
 
 export function NavBar({ onStartTour, onOpenMobileMenu }: NavBarProps) {
-  const { index } = useApp()
+  const { index, selectedId, monthIndex, compareTargetId, livestockType, headCount, role } = useApp()
   const { prefs, setLang, t } = usePrefs()
   const { user, setModalOpen } = useAuth()
   const location = useLocation()
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : true,
   )
+  const [shareStatus, setShareStatus] = useState<'idle' | 'copied' | 'shared' | 'error'>('idle')
+  const shareTimer = useRef<number | null>(null)
+
+  const shareCurrentView = async () => {
+    const url = createSharedViewUrl(window.location.href, {
+      pastureId: selectedId,
+      monthIndex,
+      compareTargetId,
+      livestockType,
+      headCount,
+      role,
+      lang: prefs.lang,
+    })
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'AgroPulse Uzbekistan', url })
+        setShareStatus('shared')
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url)
+        setShareStatus('copied')
+      } else {
+        const input = document.createElement('textarea')
+        input.value = url
+        input.setAttribute('readonly', '')
+        input.style.position = 'fixed'
+        input.style.opacity = '0'
+        document.body.appendChild(input)
+        input.select()
+        const copied = document.execCommand('copy')
+        input.remove()
+        if (!copied) throw new Error('Clipboard unavailable')
+        setShareStatus('copied')
+      }
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') return
+      setShareStatus('error')
+    }
+    if (shareTimer.current !== null) window.clearTimeout(shareTimer.current)
+    shareTimer.current = window.setTimeout(() => {
+      shareTimer.current = null
+      setShareStatus('idle')
+    }, 2500)
+  }
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1024px)')
     const sync = () => setIsDesktop(mq.matches)
     mq.addEventListener('change', sync)
     return () => mq.removeEventListener('change', sync)
+  }, [])
+
+  useEffect(() => () => {
+    if (shareTimer.current !== null) window.clearTimeout(shareTimer.current)
   }, [])
 
   const activeItem =
@@ -96,6 +144,20 @@ export function NavBar({ onStartTour, onOpenMobileMenu }: NavBarProps) {
           ))}
         </div>
 
+        <button
+          type="button"
+          className="btn-secondary nav-share"
+          data-testid="nav-share"
+          onClick={() => void shareCurrentView()}
+          title={t(shareStatus === 'error' ? 'share.error' : shareStatus === 'shared' ? 'share.shared' : shareStatus === 'copied' ? 'share.copied' : 'nav.share')}
+          aria-label={t(shareStatus === 'error' ? 'share.error' : shareStatus === 'shared' ? 'share.shared' : shareStatus === 'copied' ? 'share.copied' : 'nav.share')}
+          aria-live="polite"
+          style={{ padding: '5px 9px', fontSize: '0.75rem', borderRadius: 8 }}
+        >
+          <Share2 size={14} />
+          <span className="nav-share-label">{t('nav.share')}</span>
+        </button>
+
         {/* Guided Interactive 3D Tour Trigger */}
         {onStartTour && (
           <button
@@ -114,7 +176,7 @@ export function NavBar({ onStartTour, onOpenMobileMenu }: NavBarProps) {
         {/* Auth / Guest Account Pill */}
         <button
           type="button"
-          className={user?.role === 'admin' ? 'badge-live' : 'badge-neutral'}
+          className="badge-neutral"
           data-testid="nav-auth-btn"
           style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 9px' }}
           onClick={() => setModalOpen(true)}

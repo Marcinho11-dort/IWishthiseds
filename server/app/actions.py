@@ -19,7 +19,6 @@ ROUTES = {
     "sources": "/sources",
     "settings": "/settings",
     "about": "/about",
-    "admin": "/admin",
 }
 
 HUB_TABS = (
@@ -97,10 +96,6 @@ ROUTE_ALIASES = {
     "settings": "settings",
     "sozlamalar": "settings",
     "настройки": "settings",
-    "admin": "admin",
-    "owner": "admin",
-    "boshqaruv": "admin",
-    "админ": "admin",
 }
 
 LIVESTOCK_ALIASES = {
@@ -122,7 +117,7 @@ ACTIONS: dict[str, dict[str, Any]] = {
     "navigate": {
         "kind": "ui",
         "implemented": True,
-        "description": "Navigate immediately to any website page: home, conditions, map, lab, vision, hub, field, planner, compare, sources, settings, about, or admin.",
+        "description": "Navigate immediately to any website page: home, conditions, map, lab, vision, hub, field, planner, compare, sources, settings, or about.",
         "parameters": {
             "type": "object",
             "properties": {"route": {"type": "string"}},

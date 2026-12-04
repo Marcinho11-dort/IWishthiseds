@@ -17,7 +17,6 @@ const AuthModal = lazy(() => import('./components/AuthModal').then((m) => ({ def
 const DemoTourOverlay = lazy(() => import('./components/DemoTourOverlay').then((m) => ({ default: m.DemoTourOverlay })))
 const NuraSneakyReminder = lazy(() => import('./components/NuraSneakyReminder').then((m) => ({ default: m.NuraSneakyReminder })))
 const AboutPage = lazy(() => import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })))
-const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })))
 const ComparePage = lazy(() => import('./pages/ComparePage').then((m) => ({ default: m.ComparePage })))
 const ConditionsPage = lazy(() => import('./pages/ConditionsPage').then((m) => ({ default: m.ConditionsPage })))
 const Field360Page = lazy(() => import('./pages/Field360Page').then((m) => ({ default: m.Field360Page })))
@@ -117,7 +116,6 @@ function AgroPulseShell() {
             <Route path="/vision" element={<VisionDoctorPage />} />
             <Route path="/hub" element={<InnovationHubPage />} />
             <Route path="/field" element={<Field360Page />} />
-            <Route path="/admin" element={<AdminDashboardPage />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/planner" element={<PlannerPage />} />
             <Route path="/compare" element={<ComparePage />} />

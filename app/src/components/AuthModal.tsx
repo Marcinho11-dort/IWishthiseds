@@ -111,7 +111,7 @@ export function AuthModal() {
                     type="text"
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
-                    placeholder="admin / email@example.uz"
+                    placeholder="chopon / email@example.uz"
                     className="studio-input"
                     data-testid="auth-identifier"
                   />
@@ -130,9 +130,6 @@ export function AuthModal() {
                 <button type="submit" className="btn-secondary" style={{ width: '100%', marginTop: 2 }} data-testid="btn-auth-submit">
                   {t('auth.submitSignIn')}
                 </button>
-                <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', textAlign: 'center' }}>
-                  {t('auth.adminHint')}
-                </div>
               </form>
             ) : (
               <form onSubmit={handleRegister} style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>

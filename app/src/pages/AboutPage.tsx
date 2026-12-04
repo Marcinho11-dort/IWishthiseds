@@ -69,7 +69,7 @@ export function AboutPage() {
               <div>• <strong>/vision</strong> — {t('nav.vision')} {t('about.n.vision')}</div>
               <div>• <strong>/hub</strong> — {t('nav.hub')} {t('about.n.hub')}</div>
               <div>• <strong>/lab</strong> — {t('nav.lab')} {t('about.n.lab')}</div>
-              <div>• <strong>/sources</strong>, <strong>/admin</strong> &amp; <strong>/settings</strong> — {t('nav.sources')}, {t('nav.admin')} &amp; {t('nav.settings')}</div>
+              <div>• <strong>/sources</strong> &amp; <strong>/settings</strong> — {t('nav.sources')} &amp; {t('nav.settings')}</div>
             </div>
           </div>
 

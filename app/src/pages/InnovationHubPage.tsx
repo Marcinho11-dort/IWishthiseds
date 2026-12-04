@@ -730,8 +730,8 @@ export function InnovationHubPage() {
                 </div>
 
                 <div className="card-block" style={{ padding: 12, fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'grid', gap: 4 }}>
-                  <div style={{ color: '#6ee7b7', fontWeight: 700 }}>LIVE NASA POWER CLIMATOLOGY ANCHOR</div>
-                  <div>Annual Precip Norm: <strong>{insuranceData.nasa_power.annual_precip_mm} mm</strong> · Mean Temp: <strong>{insuranceData.nasa_power.mean_temp_c}°C</strong> · Root Wetness: <strong>{Math.round(insuranceData.nasa_power.root_zone_wetness_0_1 * 100)}%</strong></div>
+                  <div style={{ color: '#6ee7b7', fontWeight: 700 }}>{t('hub.liveNasaAnchor')}</div>
+                  <div>{t('hub.annualPrecipNorm')}: <strong>{insuranceData.nasa_power.annual_precip_mm} mm</strong> · {t('hub.meanTemp')}: <strong>{insuranceData.nasa_power.mean_temp_c}°C</strong> · {t('hub.rootWetness')}: <strong>{Math.round(insuranceData.nasa_power.root_zone_wetness_0_1 * 100)}%</strong></div>
                 </div>
               </SpotlightCard>
             )}

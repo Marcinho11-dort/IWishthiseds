@@ -39,7 +39,6 @@ Capabilities & Website Structure (24 Uzbekistan Rangeland Zones, 90 Rotational P
     - `alerts`: Live 2-Way @chopon_alertbot Telegram & Voice Dispatch Studio
     - `data`: 1-Click GeoJSON/CSV Hackathon Dataset Importer
   - `lab` (/lab): Photorealistic StudioRig3D Science Lab (Real DEM Soil Cutaway, 120d Rotation, Landsat 8 Spectral Stack, Vertical Transhumance).
-  - `admin` (/admin): Admin Dashboard for 24-zone telemetry, Telegram broadcasts, and local account audits.
   - `settings` (/settings): Language (EN/UZ/RU), currency/units, 3D graphics, and offline cache controls.
 Rules:
 - ALWAYS use tools when answering data questions or opening sections.

@@ -259,7 +259,7 @@ export function PlannerPage() {
                     style={{ marginTop: 12, padding: '10px 12px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}
                   >
                     <div>
-                      <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Previous Scenario</div>
+                      <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{t('planner.previousScenario')}</div>
                       <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>
                         {previousSimulation.headCount.toLocaleString()} head · {previousSimulation.monthLabel}
                       </div>
@@ -268,7 +268,7 @@ export function PlannerPage() {
                       </div>
                     </div>
                     <div>
-                      <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Current Scenario</div>
+                      <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{t('planner.currentScenario')}</div>
                       <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>
                         {simulation.head_count.toLocaleString()} head · {simulation.month_label}
                       </div>
@@ -507,8 +507,8 @@ export function PlannerPage() {
               {soilWeather?.ok ? (
                 <>
                   <div style={{ display: 'flex', gap: 14, fontSize: '0.8rem', marginBottom: 10 }}>
-                    <span><Droplets size={13} color="#38bdf8" /> Soil 0–7cm: <strong>{soilWeather.soil_moisture_0_7cm_m3} m³/m³</strong></span>
-                    <span><ThermometerSun size={13} color="#fbbf24" /> ET0: <strong>{soilWeather.mean_et0_mm_day} mm/d</strong></span>
+                    <span><Droplets size={13} color="#38bdf8" /> {t('planner.soilDepth')}: <strong>{soilWeather.soil_moisture_0_7cm_m3} m³/m³</strong></span>
+                    <span><ThermometerSun size={13} color="#fbbf24" /> {t('planner.et0')}: <strong>{soilWeather.mean_et0_mm_day} mm/d</strong></span>
                     <span><CloudRain size={13} color="#6ee7b7" /> {t('planner.rain5d')}: <strong>{soilWeather.forecast_precip_5d_mm} mm</strong></span>
                   </div>
                   <div style={{ maxHeight: 160, overflowY: 'auto', display: 'grid', gap: 5 }}>

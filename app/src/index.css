@@ -1545,6 +1545,7 @@ input[type="range"].ag-slider:focus-visible {
   }
 
   .nav-tour span { display: none; }
+  .nav-share-label { display: none; }
 
   .nav-tour {
     min-width: 30px;

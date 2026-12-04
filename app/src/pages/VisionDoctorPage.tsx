@@ -9,7 +9,7 @@ import {
   Leaf,
   Loader2,
   ScanLine,
-  Send,
+  Share2,
   ShieldAlert,
   Sparkles,
   Upload,
@@ -175,7 +175,6 @@ export function VisionDoctorPage() {
   const [analyzing, setAnalyzing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [tgNote, setTgNote] = useState<string | null>(null)
-  const [sendingTg, setSendingTg] = useState(false)
 
   useEffect(() => {
     if (rawView === 'original' || rawView === 'heatmap' || rawView === 'wipe' || rawView === 'split') {
@@ -268,31 +267,35 @@ export function VisionDoctorPage() {
     reader.readAsDataURL(file)
   }
 
-  const dispatchToTelegram = async () => {
+  const shareDiagnosisOnTelegram = () => {
     if (!result) return
-    setSendingTg(true)
-    setTgNote(null)
-    try {
-      const st = await api.telegramStatus()
-      const sub = st.subscribers[0]
-      if (!sub) {
-        setTgNote('Open @chopon_alertbot in Telegram and tap /start first.')
-        return
-      }
-      const d = result.diagnosis
-      const msg =
-        `📸 Vision Doctor Report — ${result.pasture_name}\n` +
-        `• Grade: ${d.condition_grade} | Verdict: ${d.grazing_verdict}\n` +
-        `• Biomass: ${d.estimated_biomass_kg_ha.toLocaleString()} kg DM/ha | Safe Load: ${d.recommended_sheep_per_ha_30d} sheep/ha\n` +
-        `• RGB Canopy: ${result.cv_metrics.green_cover_pct}% Green · ${result.cv_metrics.salinity_crust_pct}% Salt Crust\n` +
-        `• Summary: ${d.agronomist_summary}`
-      const sent = await api.telegramSend(sub.chat_id, result.pasture_id, msg, false)
-      setTgNote(sent.ok ? `Sent live to @${sub.username || sub.name} via @chopon_alertbot!` : sent.error || 'Failed')
-    } catch (e) {
-      setTgNote(e instanceof Error ? e.message : 'Failed to send')
-    } finally {
-      setSendingTg(false)
+    const diagnosis = result.diagnosis
+    const verdictKey =
+      diagnosis.grazing_verdict === 'GRAZE_NOW'
+        ? 'vision.verdictGraze'
+        : diagnosis.grazing_verdict === 'LIGHT_GRAZE_ONLY'
+          ? 'vision.verdictLight'
+          : 'vision.verdictRest'
+    const report = [
+      t('vision.shareReportTitle', { name: result.pasture_name }),
+      `${t('vision.grade')}: ${diagnosis.condition_grade}`,
+      `${t('vision.verdict')}: ${t(verdictKey)}`,
+      `${t('vision.standingBiomass')}: ${diagnosis.estimated_biomass_kg_ha.toLocaleString()} kg DM/ha`,
+      `${t('vision.safeLoad')}: ${diagnosis.recommended_sheep_per_ha_30d} ${t('vision.sheepHa')}`,
+      `${t('vision.shareRgb')}: ${result.cv_metrics.green_cover_pct}% ${t('vision.green')} · ${result.cv_metrics.salinity_crust_pct}% ${t('vision.salt')}`,
+      `${t('vision.shareSummary')}: ${diagnosis.agronomist_summary}`,
+    ].join('\n')
+    const shareUrl = new URL('https://t.me/share/url')
+    shareUrl.searchParams.set('url', window.location.href)
+    shareUrl.searchParams.set('text', report)
+
+    const shareWindow = window.open(shareUrl.toString(), '_blank')
+    if (!shareWindow) {
+      setTgNote(t('vision.telegramPopupBlocked'))
+      return
     }
+    shareWindow.opener = null
+    setTgNote(t('vision.telegramShareOpened'))
   }
 
   const diag = result?.diagnosis
@@ -456,14 +459,14 @@ export function VisionDoctorPage() {
                   }}
                 />
                 <span className="badge-live" style={{ position: 'absolute', bottom: 10, left: 10, background: 'rgba(7,13,10,0.88)', pointerEvents: 'none' }}>
-                  <Camera size={11} style={{ display: 'inline' }} /> PHOTO
+                  <Camera size={11} style={{ display: 'inline' }} /> {t('vision.photo')}
                 </span>
                 <span className="badge-live" style={{ position: 'absolute', bottom: 10, right: 10, background: 'rgba(7,13,10,0.88)', pointerEvents: 'none' }}>
-                  <Eye size={11} style={{ display: 'inline' }} /> EXG MASK
+                  <Eye size={11} style={{ display: 'inline' }} /> {t('vision.exgMask')}
                 </span>
                 <input
                   type="range"
-                  aria-label="Drag to wipe between Photo and ExG Spectral Mask"
+                  aria-label={t('vision.wipeAria')}
                   min={2}
                   max={98}
                   value={wipePct}
@@ -486,20 +489,20 @@ export function VisionDoctorPage() {
               >
                 {(viewMode === 'split' || viewMode === 'original') && (
                   <div style={{ position: 'relative', borderRadius: 12, overflow: 'hidden', border: '1px solid var(--border-subtle)' }}>
-                    <img src={previewUrl} alt="Field quadrat input" style={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'cover', display: 'block' }} />
-                    <span className="badge-live" style={{ position: 'absolute', bottom: 8, left: 8, background: 'rgba(7,13,10,0.88)' }}>ORIGINAL</span>
+                    <img src={previewUrl} alt={t('vision.fieldQuadratAlt')} style={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'cover', display: 'block' }} />
+                    <span className="badge-live" style={{ position: 'absolute', bottom: 8, left: 8, background: 'rgba(7,13,10,0.88)' }}>{t('vision.original')}</span>
                   </div>
                 )}
                 {(viewMode === 'split' || viewMode === 'heatmap') && (
                   <div style={{ position: 'relative', borderRadius: 12, overflow: 'hidden', border: '1px solid rgba(52,211,153,0.35)' }}>
                     {heatmapUrl ? (
-                      <img src={heatmapUrl} alt="RGB spectral heatmap" style={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'cover', display: 'block' }} />
+                      <img src={heatmapUrl} alt={t('vision.heatmapAlt')} style={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'cover', display: 'block' }} />
                     ) : (
                       <div style={{ width: '100%', aspectRatio: '1 / 1', display: 'grid', placeItems: 'center', background: '#07110c' }}>
                         <Loader2 size={24} color="#34d399" />
                       </div>
                     )}
-                    <span className="badge-live" style={{ position: 'absolute', bottom: 8, left: 8, background: 'rgba(7,13,10,0.88)' }}>EXG / VARI MASK</span>
+                    <span className="badge-live" style={{ position: 'absolute', bottom: 8, left: 8, background: 'rgba(7,13,10,0.88)' }}>{t('vision.maskLabel')}</span>
                   </div>
                 )}
               </div>
@@ -521,15 +524,15 @@ export function VisionDoctorPage() {
                 </div>
                 <div className="metric-grid">
                   <div className="metric-chip">
-                    <div className="metric-chip-lbl">ExG Index</div>
+                    <div className="metric-chip-lbl">{t('vision.exgIndex')}</div>
                     <div className="metric-chip-val" style={{ color: '#34d399' }}>{cvMetrics.exg_mean.toFixed(3)}</div>
                   </div>
                   <div className="metric-chip">
-                    <div className="metric-chip-lbl">VARI Index</div>
+                    <div className="metric-chip-lbl">{t('vision.variIndex')}</div>
                     <div className="metric-chip-val" style={{ color: '#38bdf8' }}>{cvMetrics.vari_mean.toFixed(3)}</div>
                   </div>
                   <div className="metric-chip">
-                    <div className="metric-chip-lbl">GLI Index</div>
+                    <div className="metric-chip-lbl">{t('vision.gliIndex')}</div>
                     <div className="metric-chip-val" style={{ color: '#fbbf24' }}>{cvMetrics.gli_mean.toFixed(3)}</div>
                   </div>
                 </div>
@@ -667,11 +670,10 @@ export function VisionDoctorPage() {
                   <button
                     type="button"
                     className="btn-secondary"
-                    disabled={sendingTg}
-                    onClick={() => void dispatchToTelegram()}
+                    onClick={shareDiagnosisOnTelegram}
                     style={{ borderColor: 'rgba(52,211,153,0.45)', color: '#6ee7b7' }}
                   >
-                    <Send size={14} /> {sendingTg ? t('vision.sendingTg') : t('vision.sendTg')}
+                    <Share2 size={14} /> {t('vision.sendTg')}
                   </button>
                   {tgNote && <span style={{ fontSize: '0.77rem', color: '#fbbf24' }}>{tgNote}</span>}
                 </div>

@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { readSharedView } from './shareState'
 import {
   api,
   type CompareResult,
@@ -97,17 +98,19 @@ export const useApp = () => {
 }
 
 export function AppProvider({ children }: { children: ReactNode }) {
+  const [sharedView] = useState(() => readSharedView(window.location.search))
+  const initialMonth = sharedView?.monthIndex ?? 4
   const [loading, setLoading] = useState(true)
   const [health, setHealth] = useState<HealthInfo | null>(null)
   const [index, setIndex] = useState<PasturesIndexResponse | null>(null)
   const [geo, setGeo] = useState<PastureGeoResponse | null>(null)
-  const [selectedId, setSelectedId] = useState('zaamin_alpine')
+  const [selectedId, setSelectedId] = useState(sharedView?.pastureId ?? 'zaamin_alpine')
   const [selectedDetail, setSelectedDetail] = useState<PastureSnapshot | null>(null)
-  const [monthIndex, setMonthIndex] = useState(4)
+  const [monthIndex, setMonthIndex] = useState(initialMonth)
   const [playingSeason, setPlayingSeason] = useState(false)
-  const [role, setRole] = useState<RoleMode>('pastoralist')
-  const [livestockType, setLivestockType] = useState<LivestockType>('sheep_goat')
-  const [headCount, setHeadCount] = useState(350)
+  const [role, setRole] = useState<RoleMode>(sharedView?.role ?? 'pastoralist')
+  const [livestockType, setLivestockType] = useState<LivestockType>(sharedView?.livestockType ?? 'sheep_goat')
+  const [headCount, setHeadCount] = useState(sharedView?.headCount ?? 350)
   const [hayPrice, setHayPrice] = useState(145)
   const [simulation, setSimulation] = useState<SimulationResult | null>(null)
   const [economics, setEconomics] = useState<EconomicsResult | null>(null)
@@ -116,7 +119,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [scienceProfile, setScienceProfile] = useState<ScienceProfile | null>(null)
   const [fieldMode, setFieldMode] = useState<FieldMode>('roam')
   const [terrain3d, setTerrain3d] = useState(true)
-  const [compareTargetId, setCompareTargetId] = useState('central_kyzylkum')
+  const [compareTargetId, setCompareTargetId] = useState(sharedView?.compareTargetId ?? 'central_kyzylkum')
   const [compareResult, setCompareResult] = useState<CompareResult | null>(null)
   const [previousSimulation, setPreviousSimulation] = useState<PreviousSimulationSnapshot | null>(null)
   const [indexSyncing, setIndexSyncing] = useState(false)
@@ -269,19 +272,26 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     void (async () => {
       try {
-        const [hl, idx, g] = await Promise.all([api.health(), api.pastures(4), api.geo(4)])
+        const [hl, idx, g] = await Promise.all([api.health(), api.pastures(initialMonth), api.geo(initialMonth)])
         setHealth(hl)
         setIndex(idx)
         setGeo(g)
-        const def = idx.pastures.find(p => p.id === 'zaamin_alpine') ?? idx.pastures[0]
-        if (def) setSelectedId(def.id)
+        const selected = idx.pastures.find(p => p.id === sharedView?.pastureId)
+          ?? idx.pastures.find(p => p.id === 'zaamin_alpine')
+          ?? idx.pastures[0]
+        if (selected) {
+          setSelectedId(selected.id)
+          const compare = idx.pastures.find(p => p.id === sharedView?.compareTargetId && p.id !== selected.id)
+            ?? idx.pastures.find(p => p.id !== selected.id)
+          if (compare) setCompareTargetId(compare.id)
+        }
       } catch {
         // The startup screen offers a retry when the dataset cannot be loaded.
       } finally {
         setLoading(false)
       }
     })()
-  }, [])
+  }, [initialMonth, sharedView?.compareTargetId, sharedView?.pastureId])
 
   useEffect(() => {
     if (!playingSeason) return
