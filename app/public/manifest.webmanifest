@@ -1,0 +1,17 @@
+{
+  "name": "AgroPulse Uzbekistan",
+  "short_name": "AgroPulse UZ",
+  "description": "24-Zone Uzbekistan Rangeland Digital Twin, 360° Field Panoramas & Offline Steppe Telemetry",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0d10",
+  "theme_color": "#0b0d10",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

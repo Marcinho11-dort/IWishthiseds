@@ -1,0 +1,55 @@
+PASS real basemap & synthetic label visible 
+PASS assistant starts collapsed as compact launcher 
+PASS 3D Tashkent city opens with pitch >= 50 & building extrusions {"pitch":56,"buildings":302}
+PASS greeting handled naturally without knowledge refusal Hi! I can help you explore the map, compare areas, and check the evidence. What would you like to se
+PASS greeting spoken (Edge TTS audio playing) 
+PASS audio level measured while speaking max level 0.723
+PASS Aero visor mouth tracks audio amplitude max mouth 0.538
+PASS Aero visor mouth closed at rest 
+PASS knowledge answers neighborhood calc paraphrase 
+PASS knowledge answers planner selection paraphrase 
+PASS navigated to /about http://localhost:5173/about
+PASS exportReport refuses honestly without selection 
+PASS returned to Explore 
+PASS 2D view switches pitch to 0 
+PASS 3D view restores tilted extrusion pitch > 40 
+PASS area card opens for Amir Temur Square Amir Temur Square
+PASS url holds version & area selection http://localhost:5173/?v=tashkent-preview%401&area=amir-temur-center&cam=69.2765%2C41.3120%2C14.90%2C54%2C-24
+PASS assistant stats match card & demo-labelled 42.7 in reply
+PASS stats answer spoken 
+PASS speech stopped immediately on new question stopCount 14 -> 16
+PASS hottest-3 order preserves Amir Temur Square first 
+PASS Aero visor mouth closes immediately after stop 
+PASS data resolution grid toggles cleanly 
+PASS vegetation layer toggled on via assistant 
+PASS unavailable air temperature layer explained honestly 
+PASS undo reversed vegetation layer 
+PASS compare page opened with difference 
+PASS exportReport triggers real HTML file download urban-heat-lab-compare-amir-temur-center-vs-ankhor-park-corridor-2025-07-15.html
+PASS missing evidence honest answer 
+PASS invalid version & params warned cleanly 
+PASS before/after swipe slider rendered 
+PASS drawn polygon shows footprint & effective coverage 
+PASS assistant explains drawn polygon 
+PASS route profile SVG chart renders polylines 
+PASS route profile auto-updates on observation date change 
+PASS 3D map pin placed, selected, and deleted cleanly 
+PASS facilities list shows 400m weighted exposure 
+PASS guided tour pauses actual audio playback {"isPaused":true,"state":"idle"}
+PASS share modal renders QR svg 
+PASS plan quantities & scenario persist across navigation 
+PASS plan export initiates real .md download urban-heat-lab-plan-amir-temur-center.md
+PASS usage separates live vs mock (live forecast UNMEASURED) 
+PASS owner UI contains strictly English labels (no locale leaks) 
+PASS local file selector loads and inspects CSV 
+PASS raw GeoJSON converts to activatable candidate 
+PASS activated candidate replaces Explore sectors & ranking 
+PASS active sources panel shows candidate sources only 
+PASS rollback restores tashkent-preview@1 cleanly 
+PASS mobile 390px: full map unobscured at top, collapsed bottom sheet & 0 overflow {"overflowX":0,"mapTop":101.59375,"sheetHeight":48,"collapsed":true}
+PASS mobile 390px: bottom sheet expands smoothly on tap 354px
+PASS mobile 360px: map visible & 0 horizontal overflow {"overflowX":0,"mapH":638}
+PASS basemap outage shows explicit degraded error banner 
+console/page errors: 0 []
+
+52/52 passed

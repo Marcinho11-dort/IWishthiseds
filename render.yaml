@@ -1,0 +1,39 @@
+# Render blueprint for the FastAPI backend.
+# Deploy: Render Dashboard -> New -> Blueprint -> pick this repository -> Apply.
+# The app needs a long-lived process (SSE chat streaming + edge-tts), so it runs as a
+# Docker web service rather than a request-per-invocation serverless function.
+services:
+  - type: web
+    name: agropulse-uz-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      # The GitHub Pages origin of the frontend (no path, no trailing slash).
+      - key: CORS_ORIGINS
+        value: https://stich101.github.io
+      - key: LLM_PROVIDER
+        value: auto
+      - key: TTS_PROVIDER
+        value: edge
+      # Owner-only endpoints stay locked unless a token is supplied.
+      - key: OWNER_TOKEN
+        generateValue: true
+      # Optional: set in the Render dashboard to turn on live Gemini chat/vision/STT.
+      - key: GEMINI_API_KEY
+        sync: false
+      # Optional free-tier data sources.
+      - key: NASA_FIRMS_MAP_KEY
+        sync: false
+      - key: COPERNICUS_CLIENT_ID
+        sync: false
+      - key: COPERNICUS_CLIENT_SECRET
+        sync: false
+      - key: PLANTNET_API_KEY
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false

@@ -1,0 +1,490 @@
+{
+  "clips": [
+    {
+      "engine": "edge",
+      "lang": "en",
+      "beat": "ending",
+      "bytes": 11232,
+      "provider": "edge",
+      "model": "cached",
+      "voice": "en"
+    },
+    {
+      "engine": "edge",
+      "lang": "en",
+      "beat": "farewell",
+      "bytes": 26208,
+      "provider": "edge",
+      "model": "cached",
+      "voice": "en"
+    },
+    {
+      "engine": "edge",
+      "lang": "en",
+      "beat": "full_map_3d",
+      "bytes": 66816,
+      "provider": "edge",
+      "model": "cached",
+      "voice": "en"
+    },
+    {
+      "engine": "edge",
+      "lang": "en",
+      "beat": "full_vision_hub",
+      "bytes": 57888,
+      "provider": "edge",
+      "model": "cached",
+      "voice": "en"
+    },
+    {
+      "engine": "edge",
+      "lang": "en",
+      "beat": "jury_conditions_drop",
+      "bytes": 60768,
+      "provider": "edge",
+      "model": "cached",
+      "voice": "en"
+    },
+    {
+      "engine": "edge",
+      "lang": "en",
+      "beat": "jury_notebook_water",
+      "bytes": 56592,
+      "provider": "edge",
+      "model": "cached",
+      "voice": "en"
+    },
+    {
+      "engine": "edge",
+      "lang": "en",
+      "beat": "jury_planner_350",
+      "bytes": 53136,
+      "provider": "edge",
+      "model": "cached",
+      "voice": "en"
+    },
+    {
+      "engine": "edge",
+      "lang": "en",
+      "beat": "jury_planner_700",
+      "bytes": 61920,
+      "provider": "edge",
+      "model": "cached",
+      "voice": "en"
+    },
+    {
+      "engine": "edge",
+      "lang": "en",
+      "beat": "jury_welcome",
+      "bytes": 51552,
+      "provider": "edge",
+      "model": "cached",
+      "voice": "en"
+    },
+    {
+      "engine": "edge",
+      "lang": "ru",
+      "beat": "ending",
+      "bytes": 15408,
+      "provider": "edge",
+      "model": "cached",
+      "voice": "ru"
+    },
+    {
+      "engine": "edge",
+      "lang": "ru",
+      "beat": "farewell",
+      "bytes": 32976,
+      "provider": "edge",
+      "model": "cached",
+      "voice": "ru"
+    },
+    {
+      "engine": "edge",
+      "lang": "ru",
+      "beat": "full_map_3d",
+      "bytes": 51264,
+      "provider": "edge",
+      "model": "cached",
+      "voice": "ru"
+    },
+    {
+      "engine": "edge",
+      "lang": "ru",
+      "beat": "full_vision_hub",
+      "bytes": 59616,
+      "provider": "edge",
+      "model": "cached",
+      "voice": "ru"
+    },
+    {
+      "engine": "edge",
+      "lang": "ru",
+      "beat": "jury_conditions_drop",
+      "bytes": 63072,
+      "provider": "edge",
+      "model": "cached",
+      "voice": "ru"
+    },
+    {
+      "engine": "edge",
+      "lang": "ru",
+      "beat": "jury_notebook_water",
+      "bytes": 55872,
+      "provider": "edge",
+      "model": "microsoft-edge-neural",
+      "voice": "ru-RU-SvetlanaNeural"
+    },
+    {
+      "engine": "edge",
+      "lang": "ru",
+      "beat": "jury_planner_350",
+      "bytes": 45936,
+      "provider": "edge",
+      "model": "cached",
+      "voice": "ru"
+    },
+    {
+      "engine": "edge",
+      "lang": "ru",
+      "beat": "jury_planner_700",
+      "bytes": 58320,
+      "provider": "edge",
+      "model": "cached",
+      "voice": "ru"
+    },
+    {
+      "engine": "edge",
+      "lang": "ru",
+      "beat": "jury_welcome",
+      "bytes": 45936,
+      "provider": "edge",
+      "model": "cached",
+      "voice": "ru"
+    },
+    {
+      "engine": "edge",
+      "lang": "uz",
+      "beat": "ending",
+      "bytes": 15984,
+      "provider": "edge",
+      "model": "cached",
+      "voice": "uz"
+    },
+    {
+      "engine": "edge",
+      "lang": "uz",
+      "beat": "farewell",
+      "bytes": 35712,
+      "provider": "edge",
+      "model": "cached",
+      "voice": "uz"
+    },
+    {
+      "engine": "edge",
+      "lang": "uz",
+      "beat": "full_map_3d",
+      "bytes": 53568,
+      "provider": "edge",
+      "model": "cached",
+      "voice": "uz"
+    },
+    {
+      "engine": "edge",
+      "lang": "uz",
+      "beat": "full_vision_hub",
+      "bytes": 59904,
+      "provider": "edge",
+      "model": "cached",
+      "voice": "uz"
+    },
+    {
+      "engine": "edge",
+      "lang": "uz",
+      "beat": "jury_conditions_drop",
+      "bytes": 56880,
+      "provider": "edge",
+      "model": "cached",
+      "voice": "uz"
+    },
+    {
+      "engine": "edge",
+      "lang": "uz",
+      "beat": "jury_notebook_water",
+      "bytes": 54720,
+      "provider": "edge",
+      "model": "cached",
+      "voice": "uz"
+    },
+    {
+      "engine": "edge",
+      "lang": "uz",
+      "beat": "jury_planner_350",
+      "bytes": 46800,
+      "provider": "edge",
+      "model": "cached",
+      "voice": "uz"
+    },
+    {
+      "engine": "edge",
+      "lang": "uz",
+      "beat": "jury_planner_700",
+      "bytes": 53136,
+      "provider": "edge",
+      "model": "cached",
+      "voice": "uz"
+    },
+    {
+      "engine": "edge",
+      "lang": "uz",
+      "beat": "jury_welcome",
+      "bytes": 53856,
+      "provider": "edge",
+      "model": "cached",
+      "voice": "uz"
+    },
+    {
+      "engine": "fish",
+      "lang": "en",
+      "beat": "ending",
+      "bytes": 30928,
+      "provider": "fish",
+      "model": "cached",
+      "voice": "en"
+    },
+    {
+      "engine": "fish",
+      "lang": "en",
+      "beat": "farewell",
+      "bytes": 78157,
+      "provider": "fish",
+      "model": "cached",
+      "voice": "en"
+    },
+    {
+      "engine": "fish",
+      "lang": "en",
+      "beat": "full_map_3d",
+      "bytes": 198529,
+      "provider": "fish",
+      "model": "cached",
+      "voice": "en"
+    },
+    {
+      "engine": "fish",
+      "lang": "en",
+      "beat": "full_vision_hub",
+      "bytes": 168854,
+      "provider": "fish",
+      "model": "cached",
+      "voice": "en"
+    },
+    {
+      "engine": "fish",
+      "lang": "en",
+      "beat": "jury_conditions_drop",
+      "bytes": 184737,
+      "provider": "fish",
+      "model": "cached",
+      "voice": "en"
+    },
+    {
+      "engine": "fish",
+      "lang": "en",
+      "beat": "jury_notebook_water",
+      "bytes": 156315,
+      "provider": "fish",
+      "model": "cached",
+      "voice": "en"
+    },
+    {
+      "engine": "fish",
+      "lang": "en",
+      "beat": "jury_planner_350",
+      "bytes": 156315,
+      "provider": "fish",
+      "model": "cached",
+      "voice": "en"
+    },
+    {
+      "engine": "fish",
+      "lang": "en",
+      "beat": "jury_planner_700",
+      "bytes": 200201,
+      "provider": "fish",
+      "model": "cached",
+      "voice": "en"
+    },
+    {
+      "engine": "fish",
+      "lang": "en",
+      "beat": "jury_welcome",
+      "bytes": 158405,
+      "provider": "fish",
+      "model": "cached",
+      "voice": "en"
+    },
+    {
+      "engine": "fish",
+      "lang": "ru",
+      "beat": "ending",
+      "bytes": 30092,
+      "provider": "fish",
+      "model": "cached",
+      "voice": "ru"
+    },
+    {
+      "engine": "fish",
+      "lang": "ru",
+      "beat": "farewell",
+      "bytes": 60603,
+      "provider": "fish",
+      "model": "cached",
+      "voice": "ru"
+    },
+    {
+      "engine": "fish",
+      "lang": "ru",
+      "beat": "full_map_3d",
+      "bytes": 143777,
+      "provider": "fish",
+      "model": "cached",
+      "voice": "ru"
+    },
+    {
+      "engine": "fish",
+      "lang": "ru",
+      "beat": "full_vision_hub",
+      "bytes": 158405,
+      "provider": "fish",
+      "model": "cached",
+      "voice": "ru"
+    },
+    {
+      "engine": "fish",
+      "lang": "ru",
+      "beat": "jury_conditions_drop",
+      "bytes": 187662,
+      "provider": "fish",
+      "model": "cached",
+      "voice": "ru"
+    },
+    {
+      "engine": "fish",
+      "lang": "ru",
+      "beat": "jury_notebook_water",
+      "bytes": 148792,
+      "provider": "fish",
+      "model": "cached",
+      "voice": "ru"
+    },
+    {
+      "engine": "fish",
+      "lang": "ru",
+      "beat": "jury_planner_350",
+      "bytes": 130402,
+      "provider": "fish",
+      "model": "cached",
+      "voice": "ru"
+    },
+    {
+      "engine": "fish",
+      "lang": "ru",
+      "beat": "jury_planner_700",
+      "bytes": 151300,
+      "provider": "fish",
+      "model": "cached",
+      "voice": "ru"
+    },
+    {
+      "engine": "fish",
+      "lang": "ru",
+      "beat": "jury_welcome",
+      "bytes": 105742,
+      "provider": "fish",
+      "model": "cached",
+      "voice": "ru"
+    },
+    {
+      "engine": "fish",
+      "lang": "uz",
+      "beat": "ending",
+      "bytes": 35107,
+      "provider": "fish",
+      "model": "cached",
+      "voice": "uz"
+    },
+    {
+      "engine": "fish",
+      "lang": "uz",
+      "beat": "farewell",
+      "bytes": 112430,
+      "provider": "fish",
+      "model": "cached",
+      "voice": "uz"
+    },
+    {
+      "engine": "fish",
+      "lang": "uz",
+      "beat": "full_map_3d",
+      "bytes": 171362,
+      "provider": "fish",
+      "model": "cached",
+      "voice": "uz"
+    },
+    {
+      "engine": "fish",
+      "lang": "uz",
+      "beat": "full_vision_hub",
+      "bytes": 180975,
+      "provider": "fish",
+      "model": "cached",
+      "voice": "uz"
+    },
+    {
+      "engine": "fish",
+      "lang": "uz",
+      "beat": "jury_conditions_drop",
+      "bytes": 168854,
+      "provider": "fish",
+      "model": "cached",
+      "voice": "uz"
+    },
+    {
+      "engine": "fish",
+      "lang": "uz",
+      "beat": "jury_notebook_water",
+      "bytes": 145866,
+      "provider": "fish",
+      "model": "cached",
+      "voice": "uz"
+    },
+    {
+      "engine": "fish",
+      "lang": "uz",
+      "beat": "jury_planner_350",
+      "bytes": 142105,
+      "provider": "fish",
+      "model": "cached",
+      "voice": "uz"
+    },
+    {
+      "engine": "fish",
+      "lang": "uz",
+      "beat": "jury_planner_700",
+      "bytes": 151718,
+      "provider": "fish",
+      "model": "cached",
+      "voice": "uz"
+    },
+    {
+      "engine": "fish",
+      "lang": "uz",
+      "beat": "jury_welcome",
+      "bytes": 133328,
+      "provider": "fish",
+      "model": "cached",
+      "voice": "uz"
+    }
+  ]
+}

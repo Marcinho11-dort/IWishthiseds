@@ -1,0 +1,6367 @@
+{
+  "schema": "agropulse-uzbekistan@1.0",
+  "version": "uz-pasture-v1.0",
+  "title": "AgroPulse Uzbekistan — National Pasture & Rotational Grazing Atlas",
+  "status": "demo",
+  "disclosure": "3D mountain/steppe elevation (AWS Open Data Terrarium DEM) and 14-day soil moisture, ET0, precipitation & temperature (Open-Meteo) are LIVE measurements. Monthly pasture NDVI curves and dry-matter biomass yields are structured ecological baseline fixtures ready for 1-click hackathon organizer GeoJSON/CSV replacement.",
+  "country": {
+    "name": "Uzbekistan",
+    "center": [
+      64.58,
+      41.38
+    ],
+    "bbox": [
+      55.99,
+      37.17,
+      73.15,
+      45.59
+    ],
+    "zoom": 5.35,
+    "border_ring": [
+      [
+        56.0,
+        45.58
+      ],
+      [
+        58.5,
+        45.59
+      ],
+      [
+        61.0,
+        45.05
+      ],
+      [
+        62.9,
+        44.3
+      ],
+      [
+        64.1,
+        43.75
+      ],
+      [
+        66.15,
+        42.95
+      ],
+      [
+        67.7,
+        42.3
+      ],
+      [
+        68.4,
+        41.45
+      ],
+      [
+        69.3,
+        41.55
+      ],
+      [
+        70.2,
+        42.2
+      ],
+      [
+        71.25,
+        41.9
+      ],
+      [
+        71.75,
+        41.35
+      ],
+      [
+        72.95,
+        41.2
+      ],
+      [
+        73.14,
+        40.75
+      ],
+      [
+        72.9,
+        40.2
+      ],
+      [
+        71.7,
+        39.95
+      ],
+      [
+        70.8,
+        40.25
+      ],
+      [
+        70.4,
+        40.8
+      ],
+      [
+        69.6,
+        40.95
+      ],
+      [
+        69.1,
+        40.35
+      ],
+      [
+        68.5,
+        40.05
+      ],
+      [
+        67.6,
+        39.55
+      ],
+      [
+        67.95,
+        38.75
+      ],
+      [
+        68.35,
+        37.9
+      ],
+      [
+        67.8,
+        37.18
+      ],
+      [
+        66.5,
+        37.35
+      ],
+      [
+        65.65,
+        37.85
+      ],
+      [
+        64.4,
+        38.9
+      ],
+      [
+        63.55,
+        39.65
+      ],
+      [
+        62.2,
+        40.15
+      ],
+      [
+        61.2,
+        41.05
+      ],
+      [
+        60.05,
+        41.25
+      ],
+      [
+        58.65,
+        41.95
+      ],
+      [
+        57.1,
+        41.2
+      ],
+      [
+        56.02,
+        41.32
+      ],
+      [
+        56.0,
+        45.58
+      ]
+    ]
+  },
+  "months": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec"
+  ],
+  "default_month_index": 4,
+  "livestock_profiles": {
+    "sheep_goat": {
+      "id": "sheep_goat",
+      "label": "Sheep & Goats",
+      "daily_dm_kg_per_head": 1.8,
+      "ae_equivalent": 0.15,
+      "water_l_per_day": 5.5,
+      "notes": "Standard Karakul/Fat-tailed ewe intake (~1.8 kg dry matter/day; 0.15 Animal Units)."
+    },
+    "cattle": {
+      "id": "cattle",
+      "label": "Beef & Dairy Cattle",
+      "daily_dm_kg_per_head": 11.5,
+      "ae_equivalent": 1.0,
+      "water_l_per_day": 45.0,
+      "notes": "1.0 Animal Unit equivalent (~450 kg live weight, 11.5 kg DM/day)."
+    },
+    "horse": {
+      "id": "horse",
+      "label": "Steppe Horses",
+      "daily_dm_kg_per_head": 13.0,
+      "ae_equivalent": 1.15,
+      "water_l_per_day": 40.0,
+      "notes": "Free-range steppe horse intake (~13.0 kg dry matter/day; 1.15 AU)."
+    }
+  },
+  "method": {
+    "proper_use_factor": 0.45,
+    "safety_margin_days": 5,
+    "carrying_capacity_formula": "Available Forage (kg DM) = Sum(Paddock Area ha * Biomass kg/ha * 0.45 Proper-Use Factor). Grazing Days = Available Forage / (Head Count * Daily DM Intake kg). Proper-use cap (45%) preserves 55% residual root-crown cover to prevent desertification.",
+    "version": "ap-uz-2026.1"
+  },
+  "sources": [
+    {
+      "id": "aws_terrarium_dem",
+      "title": "AWS Open Data Mapzen Terrarium 3D DEM",
+      "publisher": "Amazon Web Services / Open Data",
+      "kind": "live_terrain",
+      "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png",
+      "notes": "Global 30m-class raster-dem height tiles rendered live in 3D MapLibre terrain."
+    },
+    {
+      "id": "open_meteo_soil",
+      "title": "Open-Meteo Soil Moisture & FAO ET0 API",
+      "publisher": "Open-Meteo",
+      "kind": "live_api",
+      "url": "https://api.open-meteo.com/v1/forecast",
+      "notes": "Live key-free API supplying soil_moisture_0_to_7cm, soil_moisture_7_to_28cm, ET0, precipitation & temperature."
+    },
+    {
+      "id": "uz_ecological_baseline",
+      "title": "Uzbekistan Biome NDVI & Biomass Reference Fixtures",
+      "publisher": "AgroPulse Synthesis (Demo Baseline)",
+      "kind": "demo_fixture",
+      "url": null,
+      "notes": "Ecologically calibrated seasonal NDVI and forage curves replaceable anytime via the Hackathon Importer."
+    }
+  ],
+  "pastures": [
+    {
+      "id": "ustyurt_muynak",
+      "name": "Ustyurt & Muynak Steppe",
+      "province": "Karakalpakstan",
+      "biome": "Arid Semi-Desert Steppe",
+      "center": [
+        58.48,
+        43.52
+      ],
+      "zoom": 10.6,
+      "elevation_m": 104,
+      "slope_deg": 2.4,
+      "soil_type": "Takyr-Grey Brown Desert",
+      "dominant_flora": "Artemisia terrae-albae, Haloxylon aphyllum, Carex physodes",
+      "primary_livestock": "Karakul Sheep & Camel",
+      "area_ha": 10070.3,
+      "ndvi_by_month": [
+        0.11,
+        0.14,
+        0.24,
+        0.34,
+        0.31,
+        0.21,
+        0.16,
+        0.14,
+        0.16,
+        0.19,
+        0.15,
+        0.12
+      ],
+      "peak_biomass_kg_ha": 640,
+      "degradation_pressure": 68,
+      "rotation_order": [
+        "A",
+        "C",
+        "B",
+        "D"
+      ],
+      "rotation_route": [
+        [
+          58.4426,
+          43.53612
+        ],
+        [
+          58.514,
+          43.50264
+        ],
+        [
+          58.5123,
+          43.53736
+        ],
+        [
+          58.4494,
+          43.5014
+        ]
+      ],
+      "waters": [
+        {
+          "id": "wm_1",
+          "pasture_id": "ustyurt_muynak",
+          "name": "Qoshbulaq Artesian Bore",
+          "kind": "artesian_well",
+          "status": "perennial",
+          "coordinates": [
+            58.448,
+            43.538
+          ]
+        },
+        {
+          "id": "wm_2",
+          "pasture_id": "ustyurt_muynak",
+          "name": "Sudochye Feeder Channel",
+          "kind": "river_canal",
+          "status": "seasonal",
+          "coordinates": [
+            58.524,
+            43.496
+          ]
+        }
+      ],
+      "paddocks": [
+        {
+          "id": "ustyurt_muynak_A",
+          "code": "A",
+          "name": "Paddock A",
+          "center": [
+            58.4426,
+            43.53612
+          ],
+          "area_ha": 2516.9,
+          "ndvi_by_month": [
+            0.138,
+            0.178,
+            0.279,
+            0.37,
+            0.329,
+            0.226,
+            0.185,
+            0.176,
+            0.2,
+            0.223,
+            0.171,
+            0.136
+          ],
+          "biomass_kg_ha_by_month": [
+            240.7,
+            311.8,
+            494.0,
+            661.5,
+            585.7,
+            398.0,
+            324.3,
+            308.3,
+            351.2,
+            392.6,
+            299.4,
+            237.2
+          ],
+          "rest_recommended_days": 38,
+          "condition_tag": "Prime Forage",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  58.46554,
+                  43.53612
+                ],
+                [
+                  58.47154,
+                  43.55146
+                ],
+                [
+                  58.45271,
+                  43.55881
+                ],
+                [
+                  58.43375,
+                  43.55598
+                ],
+                [
+                  58.4183,
+                  43.549
+                ],
+                [
+                  58.40413,
+                  43.53612
+                ],
+                [
+                  58.42409,
+                  43.52631
+                ],
+                [
+                  58.43159,
+                  43.51141
+                ],
+                [
+                  58.45288,
+                  43.51305
+                ],
+                [
+                  58.4649,
+                  43.5243
+                ],
+                [
+                  58.46554,
+                  43.53612
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "ustyurt_muynak_B",
+          "code": "B",
+          "name": "Paddock B",
+          "center": [
+            58.5123,
+            43.53736
+          ],
+          "area_ha": 2516.8,
+          "ndvi_by_month": [
+            0.081,
+            0.111,
+            0.218,
+            0.326,
+            0.298,
+            0.192,
+            0.133,
+            0.11,
+            0.135,
+            0.174,
+            0.138,
+            0.104
+          ],
+          "biomass_kg_ha_by_month": [
+            138.7,
+            190.7,
+            378.9,
+            573.1,
+            522.3,
+            332.8,
+            229.1,
+            189.0,
+            232.6,
+            301.0,
+            237.8,
+            178.6
+          ],
+          "rest_recommended_days": 44,
+          "condition_tag": "Rotational",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  58.54016,
+                  43.53736
+                ],
+                [
+                  58.54419,
+                  43.55426
+                ],
+                [
+                  58.51988,
+                  43.55437
+                ],
+                [
+                  58.50226,
+                  43.55989
+                ],
+                [
+                  58.48364,
+                  43.55255
+                ],
+                [
+                  58.48453,
+                  43.53736
+                ],
+                [
+                  58.48803,
+                  43.5245
+                ],
+                [
+                  58.5008,
+                  43.51155
+                ],
+                [
+                  58.52055,
+                  43.51885
+                ],
+                [
+                  58.53681,
+                  43.52437
+                ],
+                [
+                  58.54016,
+                  43.53736
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "ustyurt_muynak_C",
+          "code": "C",
+          "name": "Paddock C",
+          "center": [
+            58.514,
+            43.50264
+          ],
+          "area_ha": 2518.3,
+          "ndvi_by_month": [
+            0.129,
+            0.155,
+            0.249,
+            0.348,
+            0.322,
+            0.228,
+            0.18,
+            0.156,
+            0.171,
+            0.198,
+            0.161,
+            0.137
+          ],
+          "biomass_kg_ha_by_month": [
+            225.7,
+            272.0,
+            441.4,
+            623.3,
+            575.2,
+            403.2,
+            316.7,
+            273.8,
+            300.6,
+            349.1,
+            282.7,
+            240.0
+          ],
+          "rest_recommended_days": 50,
+          "condition_tag": "Rotational",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  58.55082,
+                  43.50264
+                ],
+                [
+                  58.53719,
+                  43.51493
+                ],
+                [
+                  58.52285,
+                  43.52251
+                ],
+                [
+                  58.50265,
+                  43.52811
+                ],
+                [
+                  58.49014,
+                  43.51529
+                ],
+                [
+                  58.487,
+                  43.50264
+                ],
+                [
+                  58.48227,
+                  43.48583
+                ],
+                [
+                  58.50591,
+                  43.48447
+                ],
+                [
+                  58.52357,
+                  43.48116
+                ],
+                [
+                  58.54212,
+                  43.48774
+                ],
+                [
+                  58.55082,
+                  43.50264
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "ustyurt_muynak_D",
+          "code": "D",
+          "name": "Paddock D",
+          "center": [
+            58.4494,
+            43.5014
+          ],
+          "area_ha": 2518.3,
+          "ndvi_by_month": [
+            0.073,
+            0.116,
+            0.219,
+            0.309,
+            0.265,
+            0.16,
+            0.119,
+            0.113,
+            0.14,
+            0.163,
+            0.109,
+            0.07
+          ],
+          "biomass_kg_ha_by_month": [
+            119.2,
+            190.3,
+            363.2,
+            517.3,
+            441.6,
+            263.7,
+            195.2,
+            185.3,
+            230.2,
+            268.7,
+            178.6,
+            114.2
+          ],
+          "rest_recommended_days": 56,
+          "condition_tag": "Resting",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  58.4821,
+                  43.5014
+                ],
+                [
+                  58.46912,
+                  43.51185
+                ],
+                [
+                  58.46158,
+                  43.52874
+                ],
+                [
+                  58.44076,
+                  43.5208
+                ],
+                [
+                  58.42551,
+                  43.51406
+                ],
+                [
+                  58.4154,
+                  43.5014
+                ],
+                [
+                  58.42225,
+                  43.48701
+                ],
+                [
+                  58.44206,
+                  43.48492
+                ],
+                [
+                  58.46172,
+                  43.47373
+                ],
+                [
+                  58.47183,
+                  43.48952
+                ],
+                [
+                  58.4821,
+                  43.5014
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              58.56911,
+              43.52
+            ],
+            [
+              58.53511,
+              43.53665
+            ],
+            [
+              58.52871,
+              43.55553
+            ],
+            [
+              58.51184,
+              43.57607
+            ],
+            [
+              58.48,
+              43.5664
+            ],
+            [
+              58.45444,
+              43.565
+            ],
+            [
+              58.42088,
+              43.56312
+            ],
+            [
+              58.42007,
+              43.53811
+            ],
+            [
+              58.41629,
+              43.52
+            ],
+            [
+              58.39811,
+              43.49526
+            ],
+            [
+              58.43903,
+              43.49012
+            ],
+            [
+              58.45236,
+              43.47133
+            ],
+            [
+              58.48,
+              43.46244
+            ],
+            [
+              58.50627,
+              43.47375
+            ],
+            [
+              58.52285,
+              43.48874
+            ],
+            [
+              58.56448,
+              43.49447
+            ],
+            [
+              58.56911,
+              43.52
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "central_kyzylkum",
+      "name": "Central Kyzylkum Range",
+      "province": "Navoi (Tamdy)",
+      "biome": "Sand-Steppe Desert Range",
+      "center": [
+        64.61,
+        41.73
+      ],
+      "zoom": 10.7,
+      "elevation_m": 252,
+      "slope_deg": 3.1,
+      "soil_type": "Sandy Serozem",
+      "dominant_flora": "Astragalus villosissimus, Carex pachystylis, Salsola rigida",
+      "primary_livestock": "Karakul Sheep & Goat",
+      "area_ha": 12704.4,
+      "ndvi_by_month": [
+        0.1,
+        0.13,
+        0.23,
+        0.32,
+        0.29,
+        0.19,
+        0.15,
+        0.13,
+        0.14,
+        0.17,
+        0.14,
+        0.11
+      ],
+      "peak_biomass_kg_ha": 590,
+      "degradation_pressure": 72,
+      "rotation_order": [
+        "A",
+        "C",
+        "B",
+        "D"
+      ],
+      "rotation_route": [
+        [
+          64.5682,
+          41.74768
+        ],
+        [
+          64.648,
+          41.71096
+        ],
+        [
+          64.6461,
+          41.74904
+        ],
+        [
+          64.5758,
+          41.7096
+        ]
+      ],
+      "waters": [
+        {
+          "id": "ck_1",
+          "pasture_id": "central_kyzylkum",
+          "name": "Tamdybulok Well #4",
+          "kind": "artesian_well",
+          "status": "perennial",
+          "coordinates": [
+            64.589,
+            41.718
+          ]
+        },
+        {
+          "id": "ck_2",
+          "pasture_id": "central_kyzylkum",
+          "name": "Ayaqquduq Artesian Station",
+          "kind": "artesian_well",
+          "status": "perennial",
+          "coordinates": [
+            64.662,
+            41.755
+          ]
+        }
+      ],
+      "paddocks": [
+        {
+          "id": "central_kyzylkum_A",
+          "code": "A",
+          "name": "Paddock A",
+          "center": [
+            64.5682,
+            41.74768
+          ],
+          "area_ha": 3175.2,
+          "ndvi_by_month": [
+            0.128,
+            0.168,
+            0.269,
+            0.35,
+            0.309,
+            0.206,
+            0.175,
+            0.166,
+            0.18,
+            0.203,
+            0.161,
+            0.126
+          ],
+          "biomass_kg_ha_by_month": [
+            217.4,
+            286.5,
+            463.7,
+            608.5,
+            534.9,
+            352.8,
+            298.7,
+            283.1,
+            307.4,
+            347.5,
+            274.4,
+            213.9
+          ],
+          "rest_recommended_days": 38,
+          "condition_tag": "Prime Forage",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  64.60906,
+                  41.74768
+                ],
+                [
+                  64.58914,
+                  41.75857
+                ],
+                [
+                  64.58091,
+                  41.77569
+                ],
+                [
+                  64.55723,
+                  41.77185
+                ],
+                [
+                  64.54261,
+                  41.76099
+                ],
+                [
+                  64.53309,
+                  41.74768
+                ],
+                [
+                  64.53438,
+                  41.73009
+                ],
+                [
+                  64.56044,
+                  41.73058
+                ],
+                [
+                  64.5811,
+                  41.71927
+                ],
+                [
+                  64.59677,
+                  41.73282
+                ],
+                [
+                  64.60906,
+                  41.74768
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "central_kyzylkum_B",
+          "code": "B",
+          "name": "Paddock B",
+          "center": [
+            64.6461,
+            41.74904
+          ],
+          "area_ha": 3175.1,
+          "ndvi_by_month": [
+            0.071,
+            0.101,
+            0.208,
+            0.306,
+            0.278,
+            0.172,
+            0.123,
+            0.1,
+            0.115,
+            0.154,
+            0.128,
+            0.094
+          ],
+          "biomass_kg_ha_by_month": [
+            119.3,
+            170.3,
+            354.7,
+            527.2,
+            477.6,
+            292.2,
+            207.8,
+            168.6,
+            194.2,
+            261.1,
+            216.4,
+            158.3
+          ],
+          "rest_recommended_days": 44,
+          "condition_tag": "Rotational",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  64.67847,
+                  41.74904
+                ],
+                [
+                  64.6724,
+                  41.76272
+                ],
+                [
+                  64.6596,
+                  41.77877
+                ],
+                [
+                  64.63806,
+                  41.76675
+                ],
+                [
+                  64.61485,
+                  41.76529
+                ],
+                [
+                  64.60808,
+                  41.74904
+                ],
+                [
+                  64.62101,
+                  41.73599
+                ],
+                [
+                  64.63549,
+                  41.72568
+                ],
+                [
+                  64.65897,
+                  41.72069
+                ],
+                [
+                  64.66882,
+                  41.73723
+                ],
+                [
+                  64.67847,
+                  41.74904
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "central_kyzylkum_C",
+          "code": "C",
+          "name": "Paddock C",
+          "center": [
+            64.648,
+            41.71096
+          ],
+          "area_ha": 3177.0,
+          "ndvi_by_month": [
+            0.119,
+            0.145,
+            0.239,
+            0.328,
+            0.302,
+            0.208,
+            0.17,
+            0.146,
+            0.151,
+            0.178,
+            0.151,
+            0.127
+          ],
+          "biomass_kg_ha_by_month": [
+            203.5,
+            248.6,
+            413.9,
+            573.4,
+            526.5,
+            359.0,
+            292.3,
+            250.4,
+            259.1,
+            306.3,
+            259.1,
+            217.3
+          ],
+          "rest_recommended_days": 50,
+          "condition_tag": "Rotational",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  64.68309,
+                  41.71096
+                ],
+                [
+                  64.68043,
+                  41.72782
+                ],
+                [
+                  64.65777,
+                  41.73248
+                ],
+                [
+                  64.63793,
+                  41.73315
+                ],
+                [
+                  64.6142,
+                  41.72854
+                ],
+                [
+                  64.61728,
+                  41.71096
+                ],
+                [
+                  64.62163,
+                  41.69725
+                ],
+                [
+                  64.63478,
+                  41.68184
+                ],
+                [
+                  64.65687,
+                  41.69142
+                ],
+                [
+                  64.67672,
+                  41.69602
+                ],
+                [
+                  64.68309,
+                  41.71096
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "central_kyzylkum_D",
+          "code": "D",
+          "name": "Paddock D",
+          "center": [
+            64.5758,
+            41.7096
+          ],
+          "area_ha": 3177.1,
+          "ndvi_by_month": [
+            0.063,
+            0.106,
+            0.209,
+            0.289,
+            0.245,
+            0.14,
+            0.109,
+            0.103,
+            0.12,
+            0.143,
+            0.099,
+            0.06
+          ],
+          "biomass_kg_ha_by_month": [
+            101.3,
+            171.2,
+            341.2,
+            475.9,
+            401.6,
+            226.9,
+            176.1,
+            166.3,
+            194.1,
+            231.8,
+            159.8,
+            96.4
+          ],
+          "rest_recommended_days": 56,
+          "condition_tag": "Resting",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  64.61658,
+                  41.7096
+                ],
+                [
+                  64.60341,
+                  41.72396
+                ],
+                [
+                  64.5848,
+                  41.72942
+                ],
+                [
+                  64.56224,
+                  41.73948
+                ],
+                [
+                  64.55141,
+                  41.72229
+                ],
+                [
+                  64.54203,
+                  41.7096
+                ],
+                [
+                  64.54448,
+                  41.69331
+                ],
+                [
+                  64.56475,
+                  41.68527
+                ],
+                [
+                  64.58438,
+                  41.6907
+                ],
+                [
+                  64.61228,
+                  41.69063
+                ],
+                [
+                  64.61658,
+                  41.7096
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              64.68419,
+              41.73
+            ],
+            [
+              64.67636,
+              41.74968
+            ],
+            [
+              64.6742,
+              41.77595
+            ],
+            [
+              64.64073,
+              41.7831
+            ],
+            [
+              64.61,
+              41.77569
+            ],
+            [
+              64.57146,
+              41.79659
+            ],
+            [
+              64.5614,
+              41.76478
+            ],
+            [
+              64.53925,
+              41.75098
+            ],
+            [
+              64.5228,
+              41.73
+            ],
+            [
+              64.53354,
+              41.70733
+            ],
+            [
+              64.56612,
+              41.69859
+            ],
+            [
+              64.57092,
+              41.66247
+            ],
+            [
+              64.61,
+              41.68146
+            ],
+            [
+              64.63927,
+              41.67941
+            ],
+            [
+              64.67268,
+              41.68513
+            ],
+            [
+              64.68399,
+              41.70806
+            ],
+            [
+              64.68419,
+              41.73
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "nuratau_piedmont",
+      "name": "Nuratau Piedmont Steppe",
+      "province": "Navoi (Nurata / Farish)",
+      "biome": "Foothill Sagebrush Steppe",
+      "center": [
+        66.68,
+        40.54
+      ],
+      "zoom": 11.2,
+      "elevation_m": 695,
+      "slope_deg": 8.6,
+      "soil_type": "Light Serozem Loam",
+      "dominant_flora": "Poa bulbosa, Artemisia sogdiana, Cousinia microcarpa",
+      "primary_livestock": "Sheep, Goat & Horse",
+      "area_ha": 7289.6,
+      "ndvi_by_month": [
+        0.16,
+        0.22,
+        0.38,
+        0.56,
+        0.59,
+        0.42,
+        0.28,
+        0.23,
+        0.24,
+        0.29,
+        0.23,
+        0.18
+      ],
+      "peak_biomass_kg_ha": 1240,
+      "degradation_pressure": 49,
+      "rotation_order": [
+        "A",
+        "C",
+        "B",
+        "D"
+      ],
+      "rotation_route": [
+        [
+          66.6492,
+          40.55352
+        ],
+        [
+          66.708,
+          40.52544
+        ],
+        [
+          66.7066,
+          40.55456
+        ],
+        [
+          66.6548,
+          40.5244
+        ]
+      ],
+      "waters": [
+        {
+          "id": "np_1",
+          "pasture_id": "nuratau_piedmont",
+          "name": "Hayotsoy Mountain Spring",
+          "kind": "mountain_spring",
+          "status": "perennial",
+          "coordinates": [
+            66.662,
+            40.566
+          ]
+        },
+        {
+          "id": "np_2",
+          "pasture_id": "nuratau_piedmont",
+          "name": "Uhum Valley Cistern",
+          "kind": "artesian_well",
+          "status": "perennial",
+          "coordinates": [
+            66.716,
+            40.525
+          ]
+        }
+      ],
+      "paddocks": [
+        {
+          "id": "nuratau_piedmont_A",
+          "code": "A",
+          "name": "Paddock A",
+          "center": [
+            66.6492,
+            40.55352
+          ],
+          "area_ha": 1822.0,
+          "ndvi_by_month": [
+            0.188,
+            0.258,
+            0.419,
+            0.59,
+            0.609,
+            0.436,
+            0.305,
+            0.266,
+            0.28,
+            0.323,
+            0.251,
+            0.196
+          ],
+          "biomass_kg_ha_by_month": [
+            388.1,
+            536.6,
+            886.3,
+            1270.2,
+            1313.6,
+            923.9,
+            637.5,
+            553.7,
+            583.7,
+            676.4,
+            521.7,
+            405.0
+          ],
+          "rest_recommended_days": 38,
+          "condition_tag": "Prime Forage",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  66.67766,
+                  40.55352
+                ],
+                [
+                  66.67218,
+                  40.56592
+                ],
+                [
+                  66.65529,
+                  40.56745
+                ],
+                [
+                  66.63966,
+                  40.57532
+                ],
+                [
+                  66.62864,
+                  40.56462
+                ],
+                [
+                  66.62604,
+                  40.55352
+                ],
+                [
+                  66.62732,
+                  40.54171
+                ],
+                [
+                  66.64006,
+                  40.53263
+                ],
+                [
+                  66.65497,
+                  40.54033
+                ],
+                [
+                  66.67494,
+                  40.53963
+                ],
+                [
+                  66.67766,
+                  40.55352
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "nuratau_piedmont_B",
+          "code": "B",
+          "name": "Paddock B",
+          "center": [
+            66.7066,
+            40.55456
+          ],
+          "area_ha": 1822.0,
+          "ndvi_by_month": [
+            0.131,
+            0.191,
+            0.358,
+            0.546,
+            0.578,
+            0.402,
+            0.253,
+            0.2,
+            0.215,
+            0.274,
+            0.218,
+            0.164
+          ],
+          "biomass_kg_ha_by_month": [
+            246.5,
+            361.7,
+            690.0,
+            1073.1,
+            1139.7,
+            778.4,
+            482.3,
+            379.1,
+            408.2,
+            523.5,
+            414.0,
+            309.7
+          ],
+          "rest_recommended_days": 44,
+          "condition_tag": "Rotational",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  66.73338,
+                  40.55456
+                ],
+                [
+                  66.72555,
+                  40.56479
+                ],
+                [
+                  66.71436,
+                  40.5723
+                ],
+                [
+                  66.69688,
+                  40.57679
+                ],
+                [
+                  66.69156,
+                  40.56268
+                ],
+                [
+                  66.67663,
+                  40.55456
+                ],
+                [
+                  66.68496,
+                  40.54288
+                ],
+                [
+                  66.69949,
+                  40.53831
+                ],
+                [
+                  66.71461,
+                  40.53624
+                ],
+                [
+                  66.7312,
+                  40.54128
+                ],
+                [
+                  66.73338,
+                  40.55456
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "nuratau_piedmont_C",
+          "code": "C",
+          "name": "Paddock C",
+          "center": [
+            66.708,
+            40.52544
+          ],
+          "area_ha": 1822.8,
+          "ndvi_by_month": [
+            0.179,
+            0.235,
+            0.389,
+            0.568,
+            0.602,
+            0.438,
+            0.3,
+            0.246,
+            0.251,
+            0.298,
+            0.241,
+            0.197
+          ],
+          "biomass_kg_ha_by_month": [
+            352.7,
+            465.8,
+            783.7,
+            1165.7,
+            1239.8,
+            886.9,
+            598.8,
+            488.2,
+            498.4,
+            594.7,
+            478.0,
+            388.9
+          ],
+          "rest_recommended_days": 50,
+          "condition_tag": "Rotational",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  66.72761,
+                  40.52544
+                ],
+                [
+                  66.7303,
+                  40.53748
+                ],
+                [
+                  66.71682,
+                  40.5456
+                ],
+                [
+                  66.70085,
+                  40.54178
+                ],
+                [
+                  66.68811,
+                  40.53617
+                ],
+                [
+                  66.67698,
+                  40.52544
+                ],
+                [
+                  66.69087,
+                  40.51619
+                ],
+                [
+                  66.69999,
+                  40.50712
+                ],
+                [
+                  66.71739,
+                  40.50398
+                ],
+                [
+                  66.72503,
+                  40.51625
+                ],
+                [
+                  66.72761,
+                  40.52544
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "nuratau_piedmont_D",
+          "code": "D",
+          "name": "Paddock D",
+          "center": [
+            66.6548,
+            40.5244
+          ],
+          "area_ha": 1822.8,
+          "ndvi_by_month": [
+            0.123,
+            0.196,
+            0.359,
+            0.529,
+            0.545,
+            0.37,
+            0.239,
+            0.203,
+            0.22,
+            0.263,
+            0.189,
+            0.13
+          ],
+          "biomass_kg_ha_by_month": [
+            221.8,
+            356.2,
+            663.7,
+            995.3,
+            1027.1,
+            684.8,
+            436.3,
+            369.2,
+            400.8,
+            481.3,
+            343.2,
+            234.6
+          ],
+          "rest_recommended_days": 56,
+          "condition_tag": "Resting",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  66.67818,
+                  40.5244
+                ],
+                [
+                  66.67971,
+                  40.53785
+                ],
+                [
+                  66.66203,
+                  40.54092
+                ],
+                [
+                  66.64765,
+                  40.54074
+                ],
+                [
+                  66.62909,
+                  40.53828
+                ],
+                [
+                  66.63313,
+                  40.5244
+                ],
+                [
+                  66.63419,
+                  40.51327
+                ],
+                [
+                  66.64586,
+                  40.50397
+                ],
+                [
+                  66.66252,
+                  40.50676
+                ],
+                [
+                  66.67238,
+                  40.51491
+                ],
+                [
+                  66.67818,
+                  40.5244
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              66.72337,
+              40.54
+            ],
+            [
+              66.74748,
+              40.56076
+            ],
+            [
+              66.71865,
+              40.56871
+            ],
+            [
+              66.7007,
+              40.57713
+            ],
+            [
+              66.68,
+              40.58624
+            ],
+            [
+              66.65497,
+              40.58489
+            ],
+            [
+              66.64928,
+              40.56282
+            ],
+            [
+              66.61284,
+              40.56066
+            ],
+            [
+              66.6245,
+              40.54
+            ],
+            [
+              66.63157,
+              40.5251
+            ],
+            [
+              66.63413,
+              40.50592
+            ],
+            [
+              66.65624,
+              40.49739
+            ],
+            [
+              66.68,
+              40.50508
+            ],
+            [
+              66.70644,
+              40.49259
+            ],
+            [
+              66.72191,
+              40.50886
+            ],
+            [
+              66.72453,
+              40.5263
+            ],
+            [
+              66.72337,
+              40.54
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "aidar_arnasay",
+      "name": "Aidar–Arnasay Shore Range",
+      "province": "Jizzakh (Arnasay)",
+      "biome": "Lacustrine Riparian Steppe",
+      "center": [
+        67.18,
+        40.88
+      ],
+      "zoom": 11.1,
+      "elevation_m": 258,
+      "slope_deg": 1.9,
+      "soil_type": "Meadow-Saline Alluvial",
+      "dominant_flora": "Phragmites australis, Aeluropus littoralis, Tamarix hispida",
+      "primary_livestock": "Dairy Cattle & Sheep",
+      "area_ha": 5379.3,
+      "ndvi_by_month": [
+        0.18,
+        0.23,
+        0.35,
+        0.48,
+        0.53,
+        0.45,
+        0.38,
+        0.34,
+        0.31,
+        0.28,
+        0.23,
+        0.19
+      ],
+      "peak_biomass_kg_ha": 1180,
+      "degradation_pressure": 44,
+      "rotation_order": [
+        "A",
+        "C",
+        "B"
+      ],
+      "rotation_route": [
+        [
+          67.14976,
+          40.891
+        ],
+        [
+          67.18288,
+          40.863
+        ],
+        [
+          67.20592,
+          40.893
+        ]
+      ],
+      "waters": [
+        {
+          "id": "aa_1",
+          "pasture_id": "aidar_arnasay",
+          "name": "Aidar Bay Shoreline Canal",
+          "kind": "river_canal",
+          "status": "perennial",
+          "coordinates": [
+            67.145,
+            40.892
+          ]
+        },
+        {
+          "id": "aa_2",
+          "pasture_id": "aidar_arnasay",
+          "name": "Tuzkon Watering Point",
+          "kind": "artesian_well",
+          "status": "seasonal",
+          "coordinates": [
+            67.208,
+            40.862
+          ]
+        }
+      ],
+      "paddocks": [
+        {
+          "id": "aidar_arnasay_A",
+          "code": "A",
+          "name": "Paddock A",
+          "center": [
+            67.14976,
+            40.891
+          ],
+          "area_ha": 1792.9,
+          "ndvi_by_month": [
+            0.208,
+            0.268,
+            0.389,
+            0.51,
+            0.549,
+            0.466,
+            0.405,
+            0.376,
+            0.35,
+            0.313,
+            0.251,
+            0.206
+          ],
+          "biomass_kg_ha_by_month": [
+            454.2,
+            589.0,
+            865.9,
+            1149.5,
+            1242.4,
+            1045.6,
+            903.0,
+            835.8,
+            775.9,
+            691.2,
+            550.7,
+            449.8
+          ],
+          "rest_recommended_days": 38,
+          "condition_tag": "Prime Forage",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  67.1715,
+                  40.891
+                ],
+                [
+                  67.17468,
+                  40.90357
+                ],
+                [
+                  67.15819,
+                  40.90902
+                ],
+                [
+                  67.14316,
+                  40.90511
+                ],
+                [
+                  67.12391,
+                  40.90404
+                ],
+                [
+                  67.12434,
+                  40.891
+                ],
+                [
+                  67.1305,
+                  40.88128
+                ],
+                [
+                  67.1408,
+                  40.87185
+                ],
+                [
+                  67.15868,
+                  40.87193
+                ],
+                [
+                  67.16583,
+                  40.88289
+                ],
+                [
+                  67.1715,
+                  40.891
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "aidar_arnasay_B",
+          "code": "B",
+          "name": "Paddock B",
+          "center": [
+            67.20592,
+            40.893
+          ],
+          "area_ha": 1792.8,
+          "ndvi_by_month": [
+            0.151,
+            0.201,
+            0.328,
+            0.466,
+            0.518,
+            0.432,
+            0.353,
+            0.31,
+            0.285,
+            0.264,
+            0.218,
+            0.174
+          ],
+          "biomass_kg_ha_by_month": [
+            302.4,
+            404.6,
+            669.2,
+            964.5,
+            1077.9,
+            891.0,
+            722.1,
+            631.3,
+            578.8,
+            535.0,
+            439.6,
+            349.3
+          ],
+          "rest_recommended_days": 44,
+          "condition_tag": "Rotational",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  67.2371,
+                  40.893
+                ],
+                [
+                  67.22763,
+                  40.90396
+                ],
+                [
+                  67.21326,
+                  40.90869
+                ],
+                [
+                  67.19754,
+                  40.91091
+                ],
+                [
+                  67.18065,
+                  40.90575
+                ],
+                [
+                  67.18688,
+                  40.893
+                ],
+                [
+                  67.17997,
+                  40.8799
+                ],
+                [
+                  67.19782,
+                  40.87569
+                ],
+                [
+                  67.21333,
+                  40.87717
+                ],
+                [
+                  67.22806,
+                  40.88183
+                ],
+                [
+                  67.2371,
+                  40.893
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "aidar_arnasay_C",
+          "code": "C",
+          "name": "Paddock C",
+          "center": [
+            67.18288,
+            40.863
+          ],
+          "area_ha": 1793.6,
+          "ndvi_by_month": [
+            0.199,
+            0.245,
+            0.359,
+            0.488,
+            0.542,
+            0.468,
+            0.4,
+            0.356,
+            0.321,
+            0.288,
+            0.241,
+            0.207
+          ],
+          "biomass_kg_ha_by_month": [
+            415.4,
+            513.9,
+            762.1,
+            1049.9,
+            1172.5,
+            1004.8,
+            852.7,
+            755.5,
+            678.7,
+            606.8,
+            505.3,
+            432.4
+          ],
+          "rest_recommended_days": 50,
+          "condition_tag": "Rotational",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  67.21584,
+                  40.863
+                ],
+                [
+                  67.19854,
+                  40.8709
+                ],
+                [
+                  67.19214,
+                  40.8828
+                ],
+                [
+                  67.17417,
+                  40.88162
+                ],
+                [
+                  67.16364,
+                  40.8727
+                ],
+                [
+                  67.15692,
+                  40.863
+                ],
+                [
+                  67.15715,
+                  40.85002
+                ],
+                [
+                  67.17652,
+                  40.8494
+                ],
+                [
+                  67.19173,
+                  40.84409
+                ],
+                [
+                  67.20697,
+                  40.85085
+                ],
+                [
+                  67.21584,
+                  40.863
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              67.24101,
+              40.88
+            ],
+            [
+              67.2456,
+              40.89887
+            ],
+            [
+              67.21162,
+              40.90196
+            ],
+            [
+              67.20679,
+              40.92491
+            ],
+            [
+              67.18,
+              40.92381
+            ],
+            [
+              67.1604,
+              40.91287
+            ],
+            [
+              67.13403,
+              40.91192
+            ],
+            [
+              67.11846,
+              40.8977
+            ],
+            [
+              67.13091,
+              40.88
+            ],
+            [
+              67.11926,
+              40.86253
+            ],
+            [
+              67.1323,
+              40.84687
+            ],
+            [
+              67.16221,
+              40.85017
+            ],
+            [
+              67.18,
+              40.83137
+            ],
+            [
+              67.20362,
+              40.84039
+            ],
+            [
+              67.21775,
+              40.85378
+            ],
+            [
+              67.23738,
+              40.86349
+            ],
+            [
+              67.24101,
+              40.88
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "zaamin_alpine",
+      "name": "Zaamin Sub-Alpine Yaylov",
+      "province": "Jizzakh (Zaamin)",
+      "biome": "Montane Lush Meadow",
+      "center": [
+        68.41,
+        39.74
+      ],
+      "zoom": 11.6,
+      "elevation_m": 1940,
+      "slope_deg": 14.8,
+      "soil_type": "Mountain Brown Forest-Steppe",
+      "dominant_flora": "Festuca sulcata, Trifolium repens, Prangos pabularia",
+      "primary_livestock": "Horse, Cattle & Sheep",
+      "area_ha": 5171.2,
+      "ndvi_by_month": [
+        0.15,
+        0.19,
+        0.31,
+        0.52,
+        0.72,
+        0.78,
+        0.69,
+        0.58,
+        0.47,
+        0.36,
+        0.24,
+        0.17
+      ],
+      "peak_biomass_kg_ha": 2180,
+      "degradation_pressure": 28,
+      "rotation_order": [
+        "A",
+        "C",
+        "B",
+        "D"
+      ],
+      "rotation_route": [
+        [
+          68.38448,
+          39.75144
+        ],
+        [
+          68.4332,
+          39.72768
+        ],
+        [
+          68.43204,
+          39.75232
+        ],
+        [
+          68.38912,
+          39.7268
+        ]
+      ],
+      "waters": [
+        {
+          "id": "za_1",
+          "pasture_id": "zaamin_alpine",
+          "name": "Urikli Mountain Stream",
+          "kind": "mountain_spring",
+          "status": "perennial",
+          "coordinates": [
+            68.396,
+            39.756
+          ]
+        },
+        {
+          "id": "za_2",
+          "pasture_id": "zaamin_alpine",
+          "name": "Suffa Ridge Snowmelt Spring",
+          "kind": "mountain_spring",
+          "status": "perennial",
+          "coordinates": [
+            68.436,
+            39.728
+          ]
+        }
+      ],
+      "paddocks": [
+        {
+          "id": "zaamin_alpine_A",
+          "code": "A",
+          "name": "Paddock A",
+          "center": [
+            68.38448,
+            39.75144
+          ],
+          "area_ha": 1292.6,
+          "ndvi_by_month": [
+            0.178,
+            0.228,
+            0.349,
+            0.55,
+            0.739,
+            0.796,
+            0.715,
+            0.616,
+            0.51,
+            0.393,
+            0.261,
+            0.186
+          ],
+          "biomass_kg_ha_by_month": [
+            493.7,
+            635.8,
+            985.7,
+            1586.1,
+            2172.5,
+            2353.5,
+            2096.8,
+            1788.5,
+            1464.7,
+            1115.1,
+            730.4,
+            516.4
+          ],
+          "rest_recommended_days": 38,
+          "condition_tag": "Prime Forage",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  68.40627,
+                  39.75144
+                ],
+                [
+                  68.39865,
+                  39.75925
+                ],
+                [
+                  68.39246,
+                  39.77008
+                ],
+                [
+                  68.37818,
+                  39.76615
+                ],
+                [
+                  68.36964,
+                  39.75962
+                ],
+                [
+                  68.35885,
+                  39.75144
+                ],
+                [
+                  68.36831,
+                  39.74253
+                ],
+                [
+                  68.37852,
+                  39.73752
+                ],
+                [
+                  68.39196,
+                  39.73397
+                ],
+                [
+                  68.40217,
+                  39.74169
+                ],
+                [
+                  68.40627,
+                  39.75144
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "zaamin_alpine_B",
+          "code": "B",
+          "name": "Paddock B",
+          "center": [
+            68.43204,
+            39.75232
+          ],
+          "area_ha": 1292.6,
+          "ndvi_by_month": [
+            0.121,
+            0.161,
+            0.288,
+            0.506,
+            0.708,
+            0.762,
+            0.663,
+            0.55,
+            0.445,
+            0.344,
+            0.228,
+            0.154
+          ],
+          "biomass_kg_ha_by_month": [
+            303.3,
+            405.3,
+            734.8,
+            1320.7,
+            1886.5,
+            2041.4,
+            1758.5,
+            1442.1,
+            1154.2,
+            882.9,
+            578.1,
+            387.4
+          ],
+          "rest_recommended_days": 44,
+          "condition_tag": "Rotational",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  68.44889,
+                  39.75232
+                ],
+                [
+                  68.45261,
+                  39.76366
+                ],
+                [
+                  68.43855,
+                  39.76752
+                ],
+                [
+                  68.42617,
+                  39.76602
+                ],
+                [
+                  68.41352,
+                  39.76253
+                ],
+                [
+                  68.40806,
+                  39.75232
+                ],
+                [
+                  68.41935,
+                  39.74533
+                ],
+                [
+                  68.42384,
+                  39.73317
+                ],
+                [
+                  68.43825,
+                  39.73781
+                ],
+                [
+                  68.44794,
+                  39.74356
+                ],
+                [
+                  68.44889,
+                  39.75232
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "zaamin_alpine_C",
+          "code": "C",
+          "name": "Paddock C",
+          "center": [
+            68.4332,
+            39.72768
+          ],
+          "area_ha": 1293.0,
+          "ndvi_by_month": [
+            0.169,
+            0.205,
+            0.319,
+            0.528,
+            0.732,
+            0.798,
+            0.71,
+            0.596,
+            0.481,
+            0.368,
+            0.251,
+            0.187
+          ],
+          "biomass_kg_ha_by_month": [
+            441.2,
+            537.2,
+            846.1,
+            1431.2,
+            2025.8,
+            2223.2,
+            1960.6,
+            1626.9,
+            1297.5,
+            981.1,
+            661.0,
+            489.1
+          ],
+          "rest_recommended_days": 50,
+          "condition_tag": "Rotational",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  68.45442,
+                  39.72768
+                ],
+                [
+                  68.45405,
+                  39.73917
+                ],
+                [
+                  68.43794,
+                  39.73874
+                ],
+                [
+                  68.4254,
+                  39.7459
+                ],
+                [
+                  68.41562,
+                  39.73737
+                ],
+                [
+                  68.41395,
+                  39.72768
+                ],
+                [
+                  68.41579,
+                  39.71809
+                ],
+                [
+                  68.4254,
+                  39.70946
+                ],
+                [
+                  68.43813,
+                  39.71617
+                ],
+                [
+                  68.45305,
+                  39.71674
+                ],
+                [
+                  68.45442,
+                  39.72768
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "zaamin_alpine_D",
+          "code": "D",
+          "name": "Paddock D",
+          "center": [
+            68.38912,
+            39.7268
+          ],
+          "area_ha": 1293.0,
+          "ndvi_by_month": [
+            0.113,
+            0.166,
+            0.289,
+            0.489,
+            0.675,
+            0.73,
+            0.649,
+            0.553,
+            0.45,
+            0.333,
+            0.199,
+            0.12
+          ],
+          "biomass_kg_ha_by_month": [
+            267.1,
+            394.7,
+            696.1,
+            1202.7,
+            1692.0,
+            1840.0,
+            1622.5,
+            1369.0,
+            1102.3,
+            805.8,
+            474.8,
+            283.9
+          ],
+          "rest_recommended_days": 56,
+          "condition_tag": "Resting",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  68.41229,
+                  39.7268
+                ],
+                [
+                  68.40477,
+                  39.73543
+                ],
+                [
+                  68.3954,
+                  39.74146
+                ],
+                [
+                  68.3811,
+                  39.74552
+                ],
+                [
+                  68.37542,
+                  39.73435
+                ],
+                [
+                  68.36682,
+                  39.7268
+                ],
+                [
+                  68.36929,
+                  39.71587
+                ],
+                [
+                  68.38363,
+                  39.71399
+                ],
+                [
+                  68.39594,
+                  39.71088
+                ],
+                [
+                  68.4087,
+                  39.71601
+                ],
+                [
+                  68.41229,
+                  39.7268
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              68.46515,
+              39.74
+            ],
+            [
+              68.4474,
+              39.75175
+            ],
+            [
+              68.44556,
+              39.76697
+            ],
+            [
+              68.43107,
+              39.77859
+            ],
+            [
+              68.41,
+              39.77164
+            ],
+            [
+              68.39167,
+              39.77357
+            ],
+            [
+              68.36849,
+              39.77149
+            ],
+            [
+              68.37602,
+              39.75068
+            ],
+            [
+              68.35604,
+              39.74
+            ],
+            [
+              68.36216,
+              39.72497
+            ],
+            [
+              68.37866,
+              39.71623
+            ],
+            [
+              68.39244,
+              39.70783
+            ],
+            [
+              68.41,
+              39.69421
+            ],
+            [
+              68.42351,
+              39.71526
+            ],
+            [
+              68.44898,
+              39.71043
+            ],
+            [
+              68.45736,
+              39.72512
+            ],
+            [
+              68.46515,
+              39.74
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "kushrabat_steppe",
+      "name": "Kushrabat Rolling Steppe",
+      "province": "Samarkand (Kushrabat)",
+      "biome": "Adyr Rainfed Foothill Pasture",
+      "center": [
+        66.66,
+        40.25
+      ],
+      "zoom": 11.4,
+      "elevation_m": 785,
+      "slope_deg": 6.4,
+      "soil_type": "Typical Serozem",
+      "dominant_flora": "Elytrigia trichophora, Poa bulbosa, Medicago lupulina",
+      "primary_livestock": "Sheep, Goat & Beef Cattle",
+      "area_ha": 4633.8,
+      "ndvi_by_month": [
+        0.18,
+        0.25,
+        0.42,
+        0.61,
+        0.58,
+        0.39,
+        0.26,
+        0.21,
+        0.22,
+        0.27,
+        0.22,
+        0.19
+      ],
+      "peak_biomass_kg_ha": 1390,
+      "degradation_pressure": 46,
+      "rotation_order": [
+        "A",
+        "C",
+        "B"
+      ],
+      "rotation_route": [
+        [
+          66.63312,
+          40.26056
+        ],
+        [
+          66.66256,
+          40.23368
+        ],
+        [
+          66.68304,
+          40.26248
+        ]
+      ],
+      "waters": [
+        {
+          "id": "ku_1",
+          "pasture_id": "kushrabat_steppe",
+          "name": "Oqtepa Borehole Station",
+          "kind": "artesian_well",
+          "status": "perennial",
+          "coordinates": [
+            66.636,
+            40.236
+          ]
+        },
+        {
+          "id": "ku_2",
+          "pasture_id": "kushrabat_steppe",
+          "name": "Jushsoy Creek Trough",
+          "kind": "mountain_spring",
+          "status": "seasonal",
+          "coordinates": [
+            66.689,
+            40.269
+          ]
+        }
+      ],
+      "paddocks": [
+        {
+          "id": "kushrabat_steppe_A",
+          "code": "A",
+          "name": "Paddock A",
+          "center": [
+            66.63312,
+            40.26056
+          ],
+          "area_ha": 1544.4,
+          "ndvi_by_month": [
+            0.208,
+            0.288,
+            0.459,
+            0.64,
+            0.599,
+            0.406,
+            0.285,
+            0.246,
+            0.26,
+            0.303,
+            0.241,
+            0.206
+          ],
+          "biomass_kg_ha_by_month": [
+            459.0,
+            641.0,
+            1039.9,
+            1477.2,
+            1376.8,
+            914.8,
+            634.1,
+            545.1,
+            576.9,
+            675.4,
+            533.7,
+            454.5
+          ],
+          "rest_recommended_days": 38,
+          "condition_tag": "Prime Forage",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  66.65939,
+                  40.26056
+                ],
+                [
+                  66.6521,
+                  40.2709
+                ],
+                [
+                  66.63918,
+                  40.27455
+                ],
+                [
+                  66.62406,
+                  40.28148
+                ],
+                [
+                  66.61628,
+                  40.26974
+                ],
+                [
+                  66.6114,
+                  40.26056
+                ],
+                [
+                  66.61058,
+                  40.24828
+                ],
+                [
+                  66.62644,
+                  40.24514
+                ],
+                [
+                  66.63977,
+                  40.2452
+                ],
+                [
+                  66.65536,
+                  40.24844
+                ],
+                [
+                  66.65939,
+                  40.26056
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "kushrabat_steppe_B",
+          "code": "B",
+          "name": "Paddock B",
+          "center": [
+            66.68304,
+            40.26248
+          ],
+          "area_ha": 1544.4,
+          "ndvi_by_month": [
+            0.151,
+            0.221,
+            0.398,
+            0.596,
+            0.568,
+            0.372,
+            0.233,
+            0.18,
+            0.195,
+            0.254,
+            0.208,
+            0.174
+          ],
+          "biomass_kg_ha_by_month": [
+            309.6,
+            456.4,
+            837.5,
+            1279.9,
+            1216.3,
+            780.6,
+            481.8,
+            370.1,
+            401.6,
+            526.4,
+            429.0,
+            357.6
+          ],
+          "rest_recommended_days": 44,
+          "condition_tag": "Rotational",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  66.7064,
+                  40.26248
+                ],
+                [
+                  66.69897,
+                  40.27116
+                ],
+                [
+                  66.69172,
+                  40.28252
+                ],
+                [
+                  66.67603,
+                  40.27866
+                ],
+                [
+                  66.66611,
+                  40.27171
+                ],
+                [
+                  66.65669,
+                  40.26248
+                ],
+                [
+                  66.66285,
+                  40.25148
+                ],
+                [
+                  66.67744,
+                  40.24955
+                ],
+                [
+                  66.69221,
+                  40.24132
+                ],
+                [
+                  66.7002,
+                  40.25313
+                ],
+                [
+                  66.7064,
+                  40.26248
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "kushrabat_steppe_C",
+          "code": "C",
+          "name": "Paddock C",
+          "center": [
+            66.66256,
+            40.23368
+          ],
+          "area_ha": 1545.0,
+          "ndvi_by_month": [
+            0.199,
+            0.265,
+            0.429,
+            0.618,
+            0.592,
+            0.408,
+            0.28,
+            0.226,
+            0.231,
+            0.278,
+            0.231,
+            0.207
+          ],
+          "biomass_kg_ha_by_month": [
+            429.1,
+            575.4,
+            947.7,
+            1392.0,
+            1329.9,
+            899.3,
+            609.0,
+            488.7,
+            499.8,
+            604.5,
+            499.8,
+            446.7
+          ],
+          "rest_recommended_days": 50,
+          "condition_tag": "Rotational",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  66.68341,
+                  40.23368
+                ],
+                [
+                  66.68251,
+                  40.24455
+                ],
+                [
+                  66.67098,
+                  40.25311
+                ],
+                [
+                  66.65728,
+                  40.24586
+                ],
+                [
+                  66.63928,
+                  40.24637
+                ],
+                [
+                  66.63966,
+                  40.23368
+                ],
+                [
+                  66.64519,
+                  40.22421
+                ],
+                [
+                  66.65501,
+                  40.21625
+                ],
+                [
+                  66.67096,
+                  40.2143
+                ],
+                [
+                  66.67655,
+                  40.22606
+                ],
+                [
+                  66.68341,
+                  40.23368
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              66.70984,
+              40.25
+            ],
+            [
+              66.70369,
+              40.26357
+            ],
+            [
+              66.70799,
+              40.286
+            ],
+            [
+              66.67603,
+              40.27902
+            ],
+            [
+              66.66,
+              40.29207
+            ],
+            [
+              66.63759,
+              40.29058
+            ],
+            [
+              66.62361,
+              40.2773
+            ],
+            [
+              66.61722,
+              40.26329
+            ],
+            [
+              66.59149,
+              40.25
+            ],
+            [
+              66.62166,
+              40.23809
+            ],
+            [
+              66.62042,
+              40.22031
+            ],
+            [
+              66.63723,
+              40.20877
+            ],
+            [
+              66.66,
+              40.21278
+            ],
+            [
+              66.67867,
+              40.21619
+            ],
+            [
+              66.70651,
+              40.21512
+            ],
+            [
+              66.70097,
+              40.23727
+            ],
+            [
+              66.70984,
+              40.25
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "guzor_steppe",
+      "name": "Guzor Dry Karakul Belt",
+      "province": "Kashkadarya (Guzor)",
+      "biome": "Southern Ephemeral Steppe",
+      "center": [
+        66.24,
+        38.62
+      ],
+      "zoom": 11.3,
+      "elevation_m": 528,
+      "slope_deg": 4.2,
+      "soil_type": "Light Chestnut Loam",
+      "dominant_flora": "Carex pachystylis, Hordeum bulbosum, Alhagi pseudalhagi",
+      "primary_livestock": "Karakul Sheep & Goat",
+      "area_ha": 5249.9,
+      "ndvi_by_month": [
+        0.17,
+        0.27,
+        0.46,
+        0.54,
+        0.41,
+        0.24,
+        0.17,
+        0.15,
+        0.16,
+        0.2,
+        0.19,
+        0.17
+      ],
+      "peak_biomass_kg_ha": 980,
+      "degradation_pressure": 61,
+      "rotation_order": [
+        "A",
+        "C",
+        "B"
+      ],
+      "rotation_route": [
+        [
+          66.21144,
+          38.631
+        ],
+        [
+          66.24272,
+          38.603
+        ],
+        [
+          66.26448,
+          38.633
+        ]
+      ],
+      "waters": [
+        {
+          "id": "gu_1",
+          "pasture_id": "guzor_steppe",
+          "name": "Guzordaryo Diversion Weir",
+          "kind": "river_canal",
+          "status": "seasonal",
+          "coordinates": [
+            66.21,
+            38.63
+          ]
+        },
+        {
+          "id": "gu_2",
+          "pasture_id": "guzor_steppe",
+          "name": "Qorako'l Artesian Pump",
+          "kind": "artesian_well",
+          "status": "perennial",
+          "coordinates": [
+            66.265,
+            38.6
+          ]
+        }
+      ],
+      "paddocks": [
+        {
+          "id": "guzor_steppe_A",
+          "code": "A",
+          "name": "Paddock A",
+          "center": [
+            66.21144,
+            38.631
+          ],
+          "area_ha": 1749.8,
+          "ndvi_by_month": [
+            0.198,
+            0.308,
+            0.499,
+            0.57,
+            0.429,
+            0.256,
+            0.195,
+            0.186,
+            0.2,
+            0.233,
+            0.211,
+            0.186
+          ],
+          "biomass_kg_ha_by_month": [
+            345.5,
+            543.8,
+            898.7,
+            1034.1,
+            767.0,
+            449.5,
+            340.2,
+            324.2,
+            349.1,
+            408.1,
+            368.7,
+            324.2
+          ],
+          "rest_recommended_days": 38,
+          "condition_tag": "Prime Forage",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  66.23715,
+                  38.631
+                ],
+                [
+                  66.23376,
+                  38.64292
+                ],
+                [
+                  66.21894,
+                  38.64798
+                ],
+                [
+                  66.20481,
+                  38.646
+                ],
+                [
+                  66.18585,
+                  38.64467
+                ],
+                [
+                  66.1909,
+                  38.631
+                ],
+                [
+                  66.19141,
+                  38.6203
+                ],
+                [
+                  66.20251,
+                  38.6108
+                ],
+                [
+                  66.21844,
+                  38.61516
+                ],
+                [
+                  66.23027,
+                  38.62094
+                ],
+                [
+                  66.23715,
+                  38.631
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "guzor_steppe_B",
+          "code": "B",
+          "name": "Paddock B",
+          "center": [
+            66.26448,
+            38.633
+          ],
+          "area_ha": 1749.7,
+          "ndvi_by_month": [
+            0.141,
+            0.241,
+            0.438,
+            0.526,
+            0.398,
+            0.222,
+            0.143,
+            0.12,
+            0.135,
+            0.184,
+            0.178,
+            0.154
+          ],
+          "biomass_kg_ha_by_month": [
+            230.7,
+            398.5,
+            739.3,
+            896.0,
+            669.0,
+            366.3,
+            234.0,
+            195.9,
+            220.7,
+            302.4,
+            292.3,
+            252.3
+          ],
+          "rest_recommended_days": 44,
+          "condition_tag": "Rotational",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  66.2954,
+                  38.633
+                ],
+                [
+                  66.28307,
+                  38.64293
+                ],
+                [
+                  66.27138,
+                  38.64862
+                ],
+                [
+                  66.25533,
+                  38.6537
+                ],
+                [
+                  66.2454,
+                  38.6432
+                ],
+                [
+                  66.24211,
+                  38.633
+                ],
+                [
+                  66.24102,
+                  38.62047
+                ],
+                [
+                  66.25682,
+                  38.61567
+                ],
+                [
+                  66.27082,
+                  38.61864
+                ],
+                [
+                  66.28996,
+                  38.61939
+                ],
+                [
+                  66.2954,
+                  38.633
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "guzor_steppe_C",
+          "code": "C",
+          "name": "Paddock C",
+          "center": [
+            66.24272,
+            38.603
+          ],
+          "area_ha": 1750.4,
+          "ndvi_by_month": [
+            0.189,
+            0.285,
+            0.469,
+            0.548,
+            0.422,
+            0.258,
+            0.19,
+            0.166,
+            0.171,
+            0.208,
+            0.201,
+            0.187
+          ],
+          "biomass_kg_ha_by_month": [
+            323.7,
+            493.1,
+            827.2,
+            974.4,
+            740.7,
+            445.1,
+            325.4,
+            283.6,
+            292.3,
+            356.9,
+            344.7,
+            320.2
+          ],
+          "rest_recommended_days": 50,
+          "condition_tag": "Rotational",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  66.26751,
+                  38.603
+                ],
+                [
+                  66.26049,
+                  38.61249
+                ],
+                [
+                  66.25121,
+                  38.62222
+                ],
+                [
+                  66.23426,
+                  38.62215
+                ],
+                [
+                  66.22751,
+                  38.61113
+                ],
+                [
+                  66.21155,
+                  38.603
+                ],
+                [
+                  66.22388,
+                  38.59294
+                ],
+                [
+                  66.23556,
+                  38.58681
+                ],
+                [
+                  66.25097,
+                  38.58434
+                ],
+                [
+                  66.26526,
+                  38.59096
+                ],
+                [
+                  66.26751,
+                  38.603
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              66.29583,
+              38.62
+            ],
+            [
+              66.29777,
+              38.63759
+            ],
+            [
+              66.28113,
+              38.65024
+            ],
+            [
+              66.25746,
+              38.65099
+            ],
+            [
+              66.24,
+              38.67328
+            ],
+            [
+              66.22135,
+              38.6531
+            ],
+            [
+              66.20167,
+              38.64818
+            ],
+            [
+              66.17991,
+              38.6383
+            ],
+            [
+              66.18515,
+              38.62
+            ],
+            [
+              66.19442,
+              38.60612
+            ],
+            [
+              66.19142,
+              38.58428
+            ],
+            [
+              66.21992,
+              38.58435
+            ],
+            [
+              66.24,
+              38.58309
+            ],
+            [
+              66.2666,
+              38.57278
+            ],
+            [
+              66.27538,
+              38.59398
+            ],
+            [
+              66.28996,
+              38.60479
+            ],
+            [
+              66.29583,
+              38.62
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "dehqonobod_uplands",
+      "name": "Dehqonobod Juniper Uplands",
+      "province": "Kashkadarya (Dehqonobod)",
+      "biome": "Juniper-Steppe Highland",
+      "center": [
+        66.52,
+        38.34
+      ],
+      "zoom": 11.5,
+      "elevation_m": 1245,
+      "slope_deg": 12.1,
+      "soil_type": "Cinnamon Mountain Soil",
+      "dominant_flora": "Bromus inermis, Onobrychis grandis, Ferula foetidissima",
+      "primary_livestock": "Mountain Goat & Sheep",
+      "area_ha": 5580.6,
+      "ndvi_by_month": [
+        0.16,
+        0.22,
+        0.37,
+        0.58,
+        0.68,
+        0.61,
+        0.47,
+        0.36,
+        0.31,
+        0.28,
+        0.22,
+        0.17
+      ],
+      "peak_biomass_kg_ha": 1620,
+      "degradation_pressure": 39,
+      "rotation_order": [
+        "A",
+        "C",
+        "B",
+        "D"
+      ],
+      "rotation_route": [
+        [
+          66.4936,
+          38.3517
+        ],
+        [
+          66.544,
+          38.3274
+        ],
+        [
+          66.5428,
+          38.3526
+        ],
+        [
+          66.4984,
+          38.3265
+        ]
+      ],
+      "waters": [
+        {
+          "id": "de_1",
+          "pasture_id": "dehqonobod_uplands",
+          "name": "Oqrabot Spring Intake",
+          "kind": "mountain_spring",
+          "status": "perennial",
+          "coordinates": [
+            66.5,
+            38.355
+          ]
+        },
+        {
+          "id": "de_2",
+          "pasture_id": "dehqonobod_uplands",
+          "name": "Beshbuloq Cistern",
+          "kind": "mountain_spring",
+          "status": "perennial",
+          "coordinates": [
+            66.542,
+            38.324
+          ]
+        }
+      ],
+      "paddocks": [
+        {
+          "id": "dehqonobod_uplands_A",
+          "code": "A",
+          "name": "Paddock A",
+          "center": [
+            66.4936,
+            38.3517
+          ],
+          "area_ha": 1394.9,
+          "ndvi_by_month": [
+            0.188,
+            0.258,
+            0.409,
+            0.61,
+            0.699,
+            0.626,
+            0.495,
+            0.396,
+            0.35,
+            0.313,
+            0.241,
+            0.186
+          ],
+          "biomass_kg_ha_by_month": [
+            441.8,
+            610.8,
+            983.7,
+            1497.8,
+            1731.9,
+            1539.6,
+            1201.2,
+            951.1,
+            836.6,
+            745.3,
+            569.5,
+            437.0
+          ],
+          "rest_recommended_days": 38,
+          "condition_tag": "Prime Forage",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  66.51039,
+                  38.3517
+                ],
+                [
+                  66.51279,
+                  38.36216
+                ],
+                [
+                  66.501,
+                  38.36879
+                ],
+                [
+                  66.48715,
+                  38.36659
+                ],
+                [
+                  66.47767,
+                  38.36038
+                ],
+                [
+                  66.46566,
+                  38.3517
+                ],
+                [
+                  66.47985,
+                  38.34421
+                ],
+                [
+                  66.48639,
+                  38.33505
+                ],
+                [
+                  66.50122,
+                  38.33411
+                ],
+                [
+                  66.50964,
+                  38.34296
+                ],
+                [
+                  66.51039,
+                  38.3517
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "dehqonobod_uplands_B",
+          "code": "B",
+          "name": "Paddock B",
+          "center": [
+            66.5428,
+            38.3526
+          ],
+          "area_ha": 1394.9,
+          "ndvi_by_month": [
+            0.131,
+            0.191,
+            0.348,
+            0.566,
+            0.668,
+            0.592,
+            0.443,
+            0.33,
+            0.285,
+            0.264,
+            0.208,
+            0.154
+          ],
+          "biomass_kg_ha_by_month": [
+            278.7,
+            408.9,
+            757.5,
+            1260.1,
+            1502.7,
+            1321.5,
+            973.8,
+            716.9,
+            616.2,
+            569.6,
+            446.1,
+            328.4
+          ],
+          "rest_recommended_days": 44,
+          "condition_tag": "Rotational",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  66.56115,
+                  38.3526
+                ],
+                [
+                  66.56537,
+                  38.3649
+                ],
+                [
+                  66.5486,
+                  38.36599
+                ],
+                [
+                  66.53627,
+                  38.36766
+                ],
+                [
+                  66.52205,
+                  38.36391
+                ],
+                [
+                  66.52235,
+                  38.3526
+                ],
+                [
+                  66.52662,
+                  38.34378
+                ],
+                [
+                  66.53468,
+                  38.33387
+                ],
+                [
+                  66.54909,
+                  38.33808
+                ],
+                [
+                  66.55858,
+                  38.344
+                ],
+                [
+                  66.56115,
+                  38.3526
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "dehqonobod_uplands_C",
+          "code": "C",
+          "name": "Paddock C",
+          "center": [
+            66.544,
+            38.3274
+          ],
+          "area_ha": 1395.4,
+          "ndvi_by_month": [
+            0.179,
+            0.235,
+            0.379,
+            0.588,
+            0.692,
+            0.628,
+            0.49,
+            0.376,
+            0.321,
+            0.288,
+            0.231,
+            0.187
+          ],
+          "biomass_kg_ha_by_month": [
+            400.9,
+            529.4,
+            866.9,
+            1374.3,
+            1634.6,
+            1473.8,
+            1133.8,
+            859.8,
+            729.8,
+            652.5,
+            520.2,
+            419.2
+          ],
+          "rest_recommended_days": 50,
+          "condition_tag": "Rotational",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  66.57001,
+                  38.3274
+                ],
+                [
+                  66.56131,
+                  38.33683
+                ],
+                [
+                  66.54998,
+                  38.34121
+                ],
+                [
+                  66.53619,
+                  38.34543
+                ],
+                [
+                  66.52568,
+                  38.33738
+                ],
+                [
+                  66.52645,
+                  38.3274
+                ],
+                [
+                  66.52162,
+                  38.3152
+                ],
+                [
+                  66.53789,
+                  38.31331
+                ],
+                [
+                  66.55043,
+                  38.31256
+                ],
+                [
+                  66.56353,
+                  38.31676
+                ],
+                [
+                  66.57001,
+                  38.3274
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "dehqonobod_uplands_D",
+          "code": "D",
+          "name": "Paddock D",
+          "center": [
+            66.4984,
+            38.3265
+          ],
+          "area_ha": 1395.4,
+          "ndvi_by_month": [
+            0.123,
+            0.196,
+            0.349,
+            0.549,
+            0.635,
+            0.56,
+            0.429,
+            0.333,
+            0.29,
+            0.253,
+            0.179,
+            0.12
+          ],
+          "biomass_kg_ha_by_month": [
+            248.7,
+            399.4,
+            722.7,
+            1160.6,
+            1354.3,
+            1185.2,
+            895.8,
+            688.4,
+            596.8,
+            518.6,
+            364.1,
+            242.5
+          ],
+          "rest_recommended_days": 56,
+          "condition_tag": "Resting",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  66.52333,
+                  38.3265
+                ],
+                [
+                  66.51159,
+                  38.33368
+                ],
+                [
+                  66.50677,
+                  38.34583
+                ],
+                [
+                  66.49185,
+                  38.34163
+                ],
+                [
+                  66.48205,
+                  38.33541
+                ],
+                [
+                  66.4753,
+                  38.3265
+                ],
+                [
+                  66.47796,
+                  38.31536
+                ],
+                [
+                  66.49342,
+                  38.31501
+                ],
+                [
+                  66.5068,
+                  38.30711
+                ],
+                [
+                  66.51566,
+                  38.3171
+                ],
+                [
+                  66.52333,
+                  38.3265
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              66.58157,
+              38.34
+            ],
+            [
+              66.56446,
+              38.35381
+            ],
+            [
+              66.55098,
+              38.36324
+            ],
+            [
+              66.54206,
+              38.37994
+            ],
+            [
+              66.52,
+              38.37805
+            ],
+            [
+              66.50377,
+              38.36939
+            ],
+            [
+              66.47908,
+              38.37069
+            ],
+            [
+              66.4722,
+              38.35485
+            ],
+            [
+              66.47997,
+              38.34
+            ],
+            [
+              66.46302,
+              38.3223
+            ],
+            [
+              66.48699,
+              38.31524
+            ],
+            [
+              66.50236,
+              38.30806
+            ],
+            [
+              66.52,
+              38.29889
+            ],
+            [
+              66.54077,
+              38.30239
+            ],
+            [
+              66.5467,
+              38.31998
+            ],
+            [
+              66.57895,
+              38.32169
+            ],
+            [
+              66.58157,
+              38.34
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "boysun_mountains",
+      "name": "Boysun Mountain Meadow",
+      "province": "Surkhandarya (Boysun)",
+      "biome": "Highland Tallgrass Meadow",
+      "center": [
+        67.21,
+        38.22
+      ],
+      "zoom": 11.6,
+      "elevation_m": 1680,
+      "slope_deg": 15.6,
+      "soil_type": "Dark Mountain Cinnamon",
+      "dominant_flora": "Dactylis glomerata, Festuca pratensis, Stipa capillata",
+      "primary_livestock": "Horse, Cattle & Sheep",
+      "area_ha": 4985.2,
+      "ndvi_by_month": [
+        0.16,
+        0.21,
+        0.36,
+        0.59,
+        0.74,
+        0.76,
+        0.64,
+        0.52,
+        0.43,
+        0.34,
+        0.24,
+        0.18
+      ],
+      "peak_biomass_kg_ha": 2050,
+      "degradation_pressure": 31,
+      "rotation_order": [
+        "A",
+        "C",
+        "B",
+        "D"
+      ],
+      "rotation_route": [
+        [
+          67.18536,
+          38.23118
+        ],
+        [
+          67.2324,
+          38.20796
+        ],
+        [
+          67.23128,
+          38.23204
+        ],
+        [
+          67.18984,
+          38.2071
+        ]
+      ],
+      "waters": [
+        {
+          "id": "bo_1",
+          "pasture_id": "boysun_mountains",
+          "name": "Machay Gorge Spring",
+          "kind": "mountain_spring",
+          "status": "perennial",
+          "coordinates": [
+            67.194,
+            38.238
+          ]
+        },
+        {
+          "id": "bo_2",
+          "pasture_id": "boysun_mountains",
+          "name": "Kengdala Stream",
+          "kind": "river_canal",
+          "status": "perennial",
+          "coordinates": [
+            67.234,
+            38.206
+          ]
+        }
+      ],
+      "paddocks": [
+        {
+          "id": "boysun_mountains_A",
+          "code": "A",
+          "name": "Paddock A",
+          "center": [
+            67.18536,
+            38.23118
+          ],
+          "area_ha": 1246.1,
+          "ndvi_by_month": [
+            0.188,
+            0.248,
+            0.399,
+            0.62,
+            0.759,
+            0.776,
+            0.665,
+            0.556,
+            0.47,
+            0.373,
+            0.261,
+            0.196
+          ],
+          "biomass_kg_ha_by_month": [
+            503.6,
+            668.5,
+            1092.7,
+            1737.1,
+            2156.6,
+            2208.7,
+            1871.7,
+            1547.6,
+            1296.7,
+            1018.8,
+            704.5,
+            525.4
+          ],
+          "rest_recommended_days": 38,
+          "condition_tag": "Prime Forage",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  67.21077,
+                  38.23118
+                ],
+                [
+                  67.19781,
+                  38.23813
+                ],
+                [
+                  67.19246,
+                  38.24797
+                ],
+                [
+                  67.17858,
+                  38.2472
+                ],
+                [
+                  67.16998,
+                  38.23976
+                ],
+                [
+                  67.16609,
+                  38.23118
+                ],
+                [
+                  67.16454,
+                  38.21956
+                ],
+                [
+                  67.18068,
+                  38.22011
+                ],
+                [
+                  67.19249,
+                  38.21433
+                ],
+                [
+                  67.20326,
+                  38.2212
+                ],
+                [
+                  67.21077,
+                  38.23118
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "boysun_mountains_B",
+          "code": "B",
+          "name": "Paddock B",
+          "center": [
+            67.23128,
+            38.23204
+          ],
+          "area_ha": 1246.1,
+          "ndvi_by_month": [
+            0.131,
+            0.181,
+            0.338,
+            0.576,
+            0.728,
+            0.742,
+            0.613,
+            0.49,
+            0.405,
+            0.324,
+            0.228,
+            0.164
+          ],
+          "biomass_kg_ha_by_month": [
+            317.5,
+            441.0,
+            837.2,
+            1462.4,
+            1877.0,
+            1915.8,
+            1562.2,
+            1233.1,
+            1010.3,
+            801.4,
+            558.3,
+            398.8
+          ],
+          "rest_recommended_days": 44,
+          "condition_tag": "Rotational",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  67.25118,
+                  38.23204
+                ],
+                [
+                  67.24565,
+                  38.24006
+                ],
+                [
+                  67.23939,
+                  38.25121
+                ],
+                [
+                  67.22623,
+                  38.24398
+                ],
+                [
+                  67.21424,
+                  38.24155
+                ],
+                [
+                  67.20796,
+                  38.23204
+                ],
+                [
+                  67.21605,
+                  38.22354
+                ],
+                [
+                  67.2254,
+                  38.21813
+                ],
+                [
+                  67.23898,
+                  38.21385
+                ],
+                [
+                  67.24559,
+                  38.22406
+                ],
+                [
+                  67.25118,
+                  38.23204
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "boysun_mountains_C",
+          "code": "C",
+          "name": "Paddock C",
+          "center": [
+            67.2324,
+            38.20796
+          ],
+          "area_ha": 1246.5,
+          "ndvi_by_month": [
+            0.179,
+            0.225,
+            0.369,
+            0.598,
+            0.752,
+            0.778,
+            0.66,
+            0.536,
+            0.441,
+            0.348,
+            0.251,
+            0.197
+          ],
+          "biomass_kg_ha_by_month": [
+            451.2,
+            570.0,
+            949.0,
+            1574.8,
+            2011.4,
+            2086.4,
+            1749.0,
+            1402.6,
+            1142.7,
+            893.0,
+            637.6,
+            497.5
+          ],
+          "rest_recommended_days": 50,
+          "condition_tag": "Rotational",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  67.25148,
+                  38.20796
+                ],
+                [
+                  67.25181,
+                  38.21879
+                ],
+                [
+                  67.23845,
+                  38.22225
+                ],
+                [
+                  67.22677,
+                  38.22126
+                ],
+                [
+                  67.21268,
+                  38.21896
+                ],
+                [
+                  67.21272,
+                  38.20796
+                ],
+                [
+                  67.21819,
+                  38.20003
+                ],
+                [
+                  67.22448,
+                  38.18925
+                ],
+                [
+                  67.23792,
+                  38.1949
+                ],
+                [
+                  67.24844,
+                  38.19901
+                ],
+                [
+                  67.25148,
+                  38.20796
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "boysun_mountains_D",
+          "code": "D",
+          "name": "Paddock D",
+          "center": [
+            67.18984,
+            38.2071
+          ],
+          "area_ha": 1246.5,
+          "ndvi_by_month": [
+            0.123,
+            0.186,
+            0.339,
+            0.559,
+            0.695,
+            0.71,
+            0.599,
+            0.493,
+            0.41,
+            0.313,
+            0.199,
+            0.13
+          ],
+          "biomass_kg_ha_by_month": [
+            281.4,
+            428.5,
+            793.6,
+            1338.8,
+            1687.8,
+            1726.8,
+            1440.5,
+            1172.8,
+            967.0,
+            730.8,
+            459.0,
+            297.7
+          ],
+          "rest_recommended_days": 56,
+          "condition_tag": "Resting",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  67.21304,
+                  38.2071
+                ],
+                [
+                  67.20754,
+                  38.21697
+                ],
+                [
+                  67.19476,
+                  38.21874
+                ],
+                [
+                  67.18193,
+                  38.2258
+                ],
+                [
+                  67.17444,
+                  38.21569
+                ],
+                [
+                  67.17075,
+                  38.2071
+                ],
+                [
+                  67.17186,
+                  38.19707
+                ],
+                [
+                  67.18286,
+                  38.19059
+                ],
+                [
+                  67.19458,
+                  38.19589
+                ],
+                [
+                  67.21096,
+                  38.19532
+                ],
+                [
+                  67.21304,
+                  38.2071
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              67.2595,
+              38.22
+            ],
+            [
+              67.24681,
+              38.23171
+            ],
+            [
+              67.2455,
+              38.24726
+            ],
+            [
+              67.23037,
+              38.25777
+            ],
+            [
+              67.21,
+              38.24681
+            ],
+            [
+              67.18848,
+              38.2599
+            ],
+            [
+              67.17724,
+              38.24516
+            ],
+            [
+              67.17081,
+              38.23247
+            ],
+            [
+              67.1617,
+              38.22
+            ],
+            [
+              67.15951,
+              38.20394
+            ],
+            [
+              67.18613,
+              38.20168
+            ],
+            [
+              67.18812,
+              38.17944
+            ],
+            [
+              67.21,
+              38.18478
+            ],
+            [
+              67.22612,
+              38.19011
+            ],
+            [
+              67.24492,
+              38.19319
+            ],
+            [
+              67.25898,
+              38.20442
+            ],
+            [
+              67.2595,
+              38.22
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "ohangaron_foothills",
+      "name": "Ohangaron Chatkal Slope",
+      "province": "Tashkent (Ohangaron)",
+      "biome": "Sub-Montane Tallgrass",
+      "center": [
+        70.11,
+        41.04
+      ],
+      "zoom": 11.5,
+      "elevation_m": 1340,
+      "slope_deg": 11.9,
+      "soil_type": "Dark Serozem Foothill",
+      "dominant_flora": "Poa pratensis, Agropyron cristatum, Lotus corniculatus",
+      "primary_livestock": "Cattle & Horse",
+      "area_ha": 3977.0,
+      "ndvi_by_month": [
+        0.17,
+        0.22,
+        0.38,
+        0.6,
+        0.71,
+        0.68,
+        0.54,
+        0.44,
+        0.37,
+        0.31,
+        0.24,
+        0.18
+      ],
+      "peak_biomass_kg_ha": 1840,
+      "degradation_pressure": 35,
+      "rotation_order": [
+        "A",
+        "C",
+        "B"
+      ],
+      "rotation_route": [
+        [
+          70.08564,
+          41.05012
+        ],
+        [
+          70.11232,
+          41.02436
+        ],
+        [
+          70.13088,
+          41.05196
+        ]
+      ],
+      "waters": [
+        {
+          "id": "oh_1",
+          "pasture_id": "ohangaron_foothills",
+          "name": "Lashkarak Creek Intake",
+          "kind": "river_canal",
+          "status": "perennial",
+          "coordinates": [
+            70.088,
+            41.052
+          ]
+        },
+        {
+          "id": "oh_2",
+          "pasture_id": "ohangaron_foothills",
+          "name": "Ertoshsoy Spring",
+          "kind": "mountain_spring",
+          "status": "perennial",
+          "coordinates": [
+            70.13,
+            41.021
+          ]
+        }
+      ],
+      "paddocks": [
+        {
+          "id": "ohangaron_foothills_A",
+          "code": "A",
+          "name": "Paddock A",
+          "center": [
+            70.08564,
+            41.05012
+          ],
+          "area_ha": 1325.5,
+          "ndvi_by_month": [
+            0.198,
+            0.258,
+            0.419,
+            0.63,
+            0.729,
+            0.696,
+            0.565,
+            0.476,
+            0.41,
+            0.343,
+            0.261,
+            0.196
+          ],
+          "biomass_kg_ha_by_month": [
+            507.2,
+            665.2,
+            1098.6,
+            1688.1,
+            1973.1,
+            1877.5,
+            1504.0,
+            1255.5,
+            1074.0,
+            892.3,
+            673.1,
+            502.0
+          ],
+          "rest_recommended_days": 38,
+          "condition_tag": "Prime Forage",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  70.10758,
+                  41.05012
+                ],
+                [
+                  70.10602,
+                  41.06186
+                ],
+                [
+                  70.09059,
+                  41.0622
+                ],
+                [
+                  70.07807,
+                  41.0686
+                ],
+                [
+                  70.06766,
+                  41.06048
+                ],
+                [
+                  70.06636,
+                  41.05012
+                ],
+                [
+                  70.06865,
+                  41.04033
+                ],
+                [
+                  70.07762,
+                  41.03055
+                ],
+                [
+                  70.09038,
+                  41.03855
+                ],
+                [
+                  70.10591,
+                  41.03844
+                ],
+                [
+                  70.10758,
+                  41.05012
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "ohangaron_foothills_B",
+          "code": "B",
+          "name": "Paddock B",
+          "center": [
+            70.13088,
+            41.05196
+          ],
+          "area_ha": 1325.5,
+          "ndvi_by_month": [
+            0.141,
+            0.191,
+            0.358,
+            0.586,
+            0.698,
+            0.662,
+            0.513,
+            0.41,
+            0.345,
+            0.294,
+            0.228,
+            0.164
+          ],
+          "biomass_kg_ha_by_month": [
+            326.4,
+            444.5,
+            847.9,
+            1421.0,
+            1712.0,
+            1617.8,
+            1234.7,
+            976.3,
+            816.0,
+            691.7,
+            532.7,
+            380.5
+          ],
+          "rest_recommended_days": 44,
+          "condition_tag": "Rotational",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  70.15393,
+                  41.05196
+                ],
+                [
+                  70.14707,
+                  41.06129
+                ],
+                [
+                  70.13684,
+                  41.0665
+                ],
+                [
+                  70.12253,
+                  41.07234
+                ],
+                [
+                  70.11791,
+                  41.05943
+                ],
+                [
+                  70.1077,
+                  41.05196
+                ],
+                [
+                  70.11199,
+                  41.04107
+                ],
+                [
+                  70.1249,
+                  41.03737
+                ],
+                [
+                  70.13713,
+                  41.0367
+                ],
+                [
+                  70.15186,
+                  41.03987
+                ],
+                [
+                  70.15393,
+                  41.05196
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "ohangaron_foothills_C",
+          "code": "C",
+          "name": "Paddock C",
+          "center": [
+            70.11232,
+            41.02436
+          ],
+          "area_ha": 1326.0,
+          "ndvi_by_month": [
+            0.189,
+            0.235,
+            0.389,
+            0.608,
+            0.722,
+            0.698,
+            0.56,
+            0.456,
+            0.381,
+            0.318,
+            0.251,
+            0.197
+          ],
+          "biomass_kg_ha_by_month": [
+            461.3,
+            576.4,
+            969.6,
+            1550.1,
+            1862.2,
+            1795.9,
+            1420.8,
+            1144.6,
+            948.9,
+            786.8,
+            616.6,
+            481.2
+          ],
+          "rest_recommended_days": 50,
+          "condition_tag": "Rotational",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  70.12984,
+                  41.02436
+                ],
+                [
+                  70.1294,
+                  41.0342
+                ],
+                [
+                  70.11985,
+                  41.04273
+                ],
+                [
+                  70.10616,
+                  41.03939
+                ],
+                [
+                  70.09681,
+                  41.0333
+                ],
+                [
+                  70.08648,
+                  41.02436
+                ],
+                [
+                  70.09701,
+                  41.01554
+                ],
+                [
+                  70.10625,
+                  41.00955
+                ],
+                [
+                  70.12035,
+                  41.00475
+                ],
+                [
+                  70.12699,
+                  41.01591
+                ],
+                [
+                  70.12984,
+                  41.02436
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              70.14557,
+              41.04
+            ],
+            [
+              70.16125,
+              41.05684
+            ],
+            [
+              70.14587,
+              41.06845
+            ],
+            [
+              70.12699,
+              41.07253
+            ],
+            [
+              70.11,
+              41.07694
+            ],
+            [
+              70.08717,
+              41.08372
+            ],
+            [
+              70.0849,
+              41.0599
+            ],
+            [
+              70.05897,
+              41.05676
+            ],
+            [
+              70.05843,
+              41.04
+            ],
+            [
+              70.07051,
+              41.02703
+            ],
+            [
+              70.0754,
+              41.01256
+            ],
+            [
+              70.08821,
+              40.99827
+            ],
+            [
+              70.11,
+              41.00963
+            ],
+            [
+              70.13003,
+              41.00165
+            ],
+            [
+              70.14875,
+              41.00927
+            ],
+            [
+              70.14605,
+              41.02816
+            ],
+            [
+              70.14557,
+              41.04
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "kamchik_highland",
+      "name": "Kamchik–Pap Ridge Yaylov",
+      "province": "Namangan (Pap)",
+      "biome": "Alpine Ridge Pasture",
+      "center": [
+        70.54,
+        41.09
+      ],
+      "zoom": 11.7,
+      "elevation_m": 2160,
+      "slope_deg": 17.2,
+      "soil_type": "Mountain Meadow Sod",
+      "dominant_flora": "Kobresia capilliformis, Festuca alaica, Trifolium pratense",
+      "primary_livestock": "Horse, Yak & Alpine Sheep",
+      "area_ha": 3175.6,
+      "ndvi_by_month": [
+        0.12,
+        0.15,
+        0.24,
+        0.44,
+        0.67,
+        0.81,
+        0.77,
+        0.66,
+        0.51,
+        0.33,
+        0.2,
+        0.13
+      ],
+      "peak_biomass_kg_ha": 2340,
+      "degradation_pressure": 24,
+      "rotation_order": [
+        "A",
+        "C",
+        "B"
+      ],
+      "rotation_route": [
+        [
+          70.51816,
+          41.09902
+        ],
+        [
+          70.54208,
+          41.07606
+        ],
+        [
+          70.55872,
+          41.10066
+        ]
+      ],
+      "waters": [
+        {
+          "id": "ka_1",
+          "pasture_id": "kamchik_highland",
+          "name": "Chodaksoy Glacial Spring",
+          "kind": "mountain_spring",
+          "status": "perennial",
+          "coordinates": [
+            70.525,
+            41.105
+          ]
+        },
+        {
+          "id": "ka_2",
+          "pasture_id": "kamchik_highland",
+          "name": "Rezaksoy Reservoir Edge",
+          "kind": "river_canal",
+          "status": "perennial",
+          "coordinates": [
+            70.561,
+            41.077
+          ]
+        }
+      ],
+      "paddocks": [
+        {
+          "id": "kamchik_highland_A",
+          "code": "A",
+          "name": "Paddock A",
+          "center": [
+            70.51816,
+            41.09902
+          ],
+          "area_ha": 1058.4,
+          "ndvi_by_month": [
+            0.148,
+            0.188,
+            0.279,
+            0.47,
+            0.689,
+            0.826,
+            0.795,
+            0.696,
+            0.55,
+            0.363,
+            0.221,
+            0.146
+          ],
+          "biomass_kg_ha_by_month": [
+            423.3,
+            540.0,
+            809.1,
+            1390.5,
+            2084.6,
+            2533.8,
+            2431.1,
+            2107.3,
+            1640.7,
+            1062.1,
+            637.0,
+            417.5
+          ],
+          "rest_recommended_days": 38,
+          "condition_tag": "Prime Forage",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  70.5338,
+                  41.09902
+                ],
+                [
+                  70.53512,
+                  41.10874
+                ],
+                [
+                  70.52476,
+                  41.11503
+                ],
+                [
+                  70.5136,
+                  41.11008
+                ],
+                [
+                  70.50004,
+                  41.1094
+                ],
+                [
+                  70.49869,
+                  41.09902
+                ],
+                [
+                  70.50441,
+                  41.09114
+                ],
+                [
+                  70.51203,
+                  41.08415
+                ],
+                [
+                  70.52506,
+                  41.08227
+                ],
+                [
+                  70.52934,
+                  41.09262
+                ],
+                [
+                  70.5338,
+                  41.09902
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "kamchik_highland_B",
+          "code": "B",
+          "name": "Paddock B",
+          "center": [
+            70.55872,
+            41.10066
+          ],
+          "area_ha": 1058.4,
+          "ndvi_by_month": [
+            0.091,
+            0.121,
+            0.218,
+            0.426,
+            0.658,
+            0.792,
+            0.743,
+            0.63,
+            0.485,
+            0.314,
+            0.188,
+            0.114
+          ],
+          "biomass_kg_ha_by_month": [
+            234.8,
+            313.2,
+            570.2,
+            1138.9,
+            1801.5,
+            2197.8,
+            2051.8,
+            1719.9,
+            1304.5,
+            829.7,
+            490.2,
+            294.9
+          ],
+          "rest_recommended_days": 44,
+          "condition_tag": "Rotational",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  70.58016,
+                  41.10066
+                ],
+                [
+                  70.57516,
+                  41.11008
+                ],
+                [
+                  70.56411,
+                  41.11375
+                ],
+                [
+                  70.55309,
+                  41.11433
+                ],
+                [
+                  70.53953,
+                  41.11165
+                ],
+                [
+                  70.54483,
+                  41.10066
+                ],
+                [
+                  70.54103,
+                  41.09052
+                ],
+                [
+                  70.5525,
+                  41.08556
+                ],
+                [
+                  70.56407,
+                  41.08769
+                ],
+                [
+                  70.57383,
+                  41.092
+                ],
+                [
+                  70.58016,
+                  41.10066
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "kamchik_highland_C",
+          "code": "C",
+          "name": "Paddock C",
+          "center": [
+            70.54208,
+            41.07606
+          ],
+          "area_ha": 1058.8,
+          "ndvi_by_month": [
+            0.139,
+            0.165,
+            0.249,
+            0.448,
+            0.682,
+            0.828,
+            0.79,
+            0.676,
+            0.521,
+            0.338,
+            0.211,
+            0.147
+          ],
+          "biomass_kg_ha_by_month": [
+            374.2,
+            445.4,
+            678.2,
+            1246.0,
+            1942.7,
+            2393.5,
+            2275.0,
+            1924.5,
+            1459.9,
+            929.3,
+            572.4,
+            396.1
+          ],
+          "rest_recommended_days": 50,
+          "condition_tag": "Rotational",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  70.56652,
+                  41.07606
+                ],
+                [
+                  70.55402,
+                  41.0829
+                ],
+                [
+                  70.5483,
+                  41.09115
+                ],
+                [
+                  70.53551,
+                  41.09199
+                ],
+                [
+                  70.52782,
+                  41.08423
+                ],
+                [
+                  70.52448,
+                  41.07606
+                ],
+                [
+                  70.52312,
+                  41.0652
+                ],
+                [
+                  70.5372,
+                  41.06421
+                ],
+                [
+                  70.54795,
+                  41.06181
+                ],
+                [
+                  70.56033,
+                  41.0656
+                ],
+                [
+                  70.56652,
+                  41.07606
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              70.57874,
+              41.09
+            ],
+            [
+              70.59063,
+              41.10654
+            ],
+            [
+              70.56411,
+              41.10901
+            ],
+            [
+              70.55728,
+              41.1229
+            ],
+            [
+              70.54,
+              41.12884
+            ],
+            [
+              70.52523,
+              41.11812
+            ],
+            [
+              70.51051,
+              41.11325
+            ],
+            [
+              70.4922,
+              41.10561
+            ],
+            [
+              70.5029,
+              41.09
+            ],
+            [
+              70.50109,
+              41.07729
+            ],
+            [
+              70.50284,
+              41.0607
+            ],
+            [
+              70.5266,
+              41.06449
+            ],
+            [
+              70.54,
+              41.05424
+            ],
+            [
+              70.55851,
+              41.05477
+            ],
+            [
+              70.56829,
+              41.06769
+            ],
+            [
+              70.57656,
+              41.07806
+            ],
+            [
+              70.57874,
+              41.09
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sokh_piedmont",
+      "name": "Sokh Valley Terraces",
+      "province": "Fergana (Sokh / Rishtan)",
+      "biome": "Alluvial Piedmont Terrace",
+      "center": [
+        71.13,
+        39.97
+      ],
+      "zoom": 11.6,
+      "elevation_m": 1160,
+      "slope_deg": 9.4,
+      "soil_type": "Meadow-Sierozem Terrace",
+      "dominant_flora": "Cynodon dactylon, Lolium perenne, Medicago sativa",
+      "primary_livestock": "Cattle & Mixed Flock",
+      "area_ha": 3498.7,
+      "ndvi_by_month": [
+        0.19,
+        0.25,
+        0.41,
+        0.58,
+        0.66,
+        0.6,
+        0.52,
+        0.46,
+        0.41,
+        0.34,
+        0.25,
+        0.2
+      ],
+      "peak_biomass_kg_ha": 1680,
+      "degradation_pressure": 41,
+      "rotation_order": [
+        "A",
+        "C",
+        "B"
+      ],
+      "rotation_route": [
+        [
+          71.1069,
+          39.97924
+        ],
+        [
+          71.1322,
+          39.95572
+        ],
+        [
+          71.1498,
+          39.98092
+        ]
+      ],
+      "waters": [
+        {
+          "id": "so_1",
+          "pasture_id": "sokh_piedmont",
+          "name": "Sokh River Diversion Canal",
+          "kind": "river_canal",
+          "status": "perennial",
+          "coordinates": [
+            71.111,
+            39.958
+          ]
+        },
+        {
+          "id": "so_2",
+          "pasture_id": "sokh_piedmont",
+          "name": "Chashma Spring Station",
+          "kind": "mountain_spring",
+          "status": "perennial",
+          "coordinates": [
+            71.152,
+            39.984
+          ]
+        }
+      ],
+      "paddocks": [
+        {
+          "id": "sokh_piedmont_A",
+          "code": "A",
+          "name": "Paddock A",
+          "center": [
+            71.1069,
+            39.97924
+          ],
+          "area_ha": 1166.1,
+          "ndvi_by_month": [
+            0.218,
+            0.288,
+            0.449,
+            0.61,
+            0.679,
+            0.616,
+            0.545,
+            0.496,
+            0.45,
+            0.373,
+            0.271,
+            0.216
+          ],
+          "biomass_kg_ha_by_month": [
+            548.6,
+            730.2,
+            1157.7,
+            1599.1,
+            1792.4,
+            1615.8,
+            1419.2,
+            1285.1,
+            1160.4,
+            954.2,
+            685.8,
+            543.5
+          ],
+          "rest_recommended_days": 38,
+          "condition_tag": "Prime Forage",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  71.12874,
+                  39.97924
+                ],
+                [
+                  71.12,
+                  39.98651
+                ],
+                [
+                  71.11415,
+                  39.99627
+                ],
+                [
+                  71.10037,
+                  39.99458
+                ],
+                [
+                  71.09369,
+                  39.98657
+                ],
+                [
+                  71.08299,
+                  39.97924
+                ],
+                [
+                  71.09063,
+                  39.97021
+                ],
+                [
+                  71.1014,
+                  39.96631
+                ],
+                [
+                  71.1137,
+                  39.96325
+                ],
+                [
+                  71.12504,
+                  39.96918
+                ],
+                [
+                  71.12874,
+                  39.97924
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "sokh_piedmont_B",
+          "code": "B",
+          "name": "Paddock B",
+          "center": [
+            71.1498,
+            39.98092
+          ],
+          "area_ha": 1166.1,
+          "ndvi_by_month": [
+            0.161,
+            0.221,
+            0.388,
+            0.566,
+            0.648,
+            0.582,
+            0.493,
+            0.43,
+            0.385,
+            0.324,
+            0.238,
+            0.184
+          ],
+          "biomass_kg_ha_by_month": [
+            367.3,
+            507.4,
+            906.6,
+            1347.1,
+            1555.2,
+            1387.4,
+            1164.6,
+            1009.2,
+            899.3,
+            752.0,
+            547.4,
+            420.8
+          ],
+          "rest_recommended_days": 44,
+          "condition_tag": "Rotational",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  71.16531,
+                  39.98092
+                ],
+                [
+                  71.16858,
+                  39.99134
+                ],
+                [
+                  71.15632,
+                  39.99623
+                ],
+                [
+                  71.14423,
+                  39.99401
+                ],
+                [
+                  71.13331,
+                  39.99007
+                ],
+                [
+                  71.12556,
+                  39.98092
+                ],
+                [
+                  71.13802,
+                  39.97438
+                ],
+                [
+                  71.14236,
+                  39.96343
+                ],
+                [
+                  71.15611,
+                  39.96608
+                ],
+                [
+                  71.16464,
+                  39.97268
+                ],
+                [
+                  71.16531,
+                  39.98092
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "sokh_piedmont_C",
+          "code": "C",
+          "name": "Paddock C",
+          "center": [
+            71.1322,
+            39.95572
+          ],
+          "area_ha": 1166.5,
+          "ndvi_by_month": [
+            0.209,
+            0.265,
+            0.419,
+            0.588,
+            0.672,
+            0.618,
+            0.54,
+            0.476,
+            0.421,
+            0.348,
+            0.261,
+            0.217
+          ],
+          "biomass_kg_ha_by_month": [
+            501.5,
+            639.6,
+            1027.7,
+            1467.6,
+            1691.7,
+            1547.2,
+            1341.2,
+            1174.5,
+            1032.9,
+            847.3,
+            629.7,
+            521.1
+          ],
+          "rest_recommended_days": 50,
+          "condition_tag": "Rotational",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  71.15083,
+                  39.95572
+                ],
+                [
+                  71.15282,
+                  39.96716
+                ],
+                [
+                  71.13681,
+                  39.96657
+                ],
+                [
+                  71.12526,
+                  39.97204
+                ],
+                [
+                  71.11461,
+                  39.96548
+                ],
+                [
+                  71.11373,
+                  39.95572
+                ],
+                [
+                  71.11668,
+                  39.94711
+                ],
+                [
+                  71.12454,
+                  39.93772
+                ],
+                [
+                  71.13706,
+                  39.94431
+                ],
+                [
+                  71.14966,
+                  39.94603
+                ],
+                [
+                  71.15083,
+                  39.95572
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              71.18414,
+              39.97
+            ],
+            [
+              71.16894,
+              39.98232
+            ],
+            [
+              71.15978,
+              39.99274
+            ],
+            [
+              71.15067,
+              40.0081
+            ],
+            [
+              71.13,
+              40.00313
+            ],
+            [
+              71.11481,
+              39.99801
+            ],
+            [
+              71.08922,
+              40.00114
+            ],
+            [
+              71.09442,
+              39.98126
+            ],
+            [
+              71.08447,
+              39.97
+            ],
+            [
+              71.08277,
+              39.95506
+            ],
+            [
+              71.09771,
+              39.94534
+            ],
+            [
+              71.11553,
+              39.94332
+            ],
+            [
+              71.13,
+              39.92465
+            ],
+            [
+              71.14417,
+              39.94388
+            ],
+            [
+              71.16291,
+              39.94487
+            ],
+            [
+              71.17699,
+              39.95514
+            ],
+            [
+              71.18414,
+              39.97
+            ]
+          ]
+        ]
+      }
+    }
+  ],
+  "water_sources_geojson": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "id": "wm_1",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            58.448,
+            43.538
+          ]
+        },
+        "properties": {
+          "id": "wm_1",
+          "pasture_id": "ustyurt_muynak",
+          "name": "Qoshbulaq Artesian Bore",
+          "kind": "artesian_well",
+          "status": "perennial"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "wm_2",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            58.524,
+            43.496
+          ]
+        },
+        "properties": {
+          "id": "wm_2",
+          "pasture_id": "ustyurt_muynak",
+          "name": "Sudochye Feeder Channel",
+          "kind": "river_canal",
+          "status": "seasonal"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "ck_1",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            64.589,
+            41.718
+          ]
+        },
+        "properties": {
+          "id": "ck_1",
+          "pasture_id": "central_kyzylkum",
+          "name": "Tamdybulok Well #4",
+          "kind": "artesian_well",
+          "status": "perennial"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "ck_2",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            64.662,
+            41.755
+          ]
+        },
+        "properties": {
+          "id": "ck_2",
+          "pasture_id": "central_kyzylkum",
+          "name": "Ayaqquduq Artesian Station",
+          "kind": "artesian_well",
+          "status": "perennial"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "np_1",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            66.662,
+            40.566
+          ]
+        },
+        "properties": {
+          "id": "np_1",
+          "pasture_id": "nuratau_piedmont",
+          "name": "Hayotsoy Mountain Spring",
+          "kind": "mountain_spring",
+          "status": "perennial"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "np_2",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            66.716,
+            40.525
+          ]
+        },
+        "properties": {
+          "id": "np_2",
+          "pasture_id": "nuratau_piedmont",
+          "name": "Uhum Valley Cistern",
+          "kind": "artesian_well",
+          "status": "perennial"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "aa_1",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            67.145,
+            40.892
+          ]
+        },
+        "properties": {
+          "id": "aa_1",
+          "pasture_id": "aidar_arnasay",
+          "name": "Aidar Bay Shoreline Canal",
+          "kind": "river_canal",
+          "status": "perennial"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "aa_2",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            67.208,
+            40.862
+          ]
+        },
+        "properties": {
+          "id": "aa_2",
+          "pasture_id": "aidar_arnasay",
+          "name": "Tuzkon Watering Point",
+          "kind": "artesian_well",
+          "status": "seasonal"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "za_1",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            68.396,
+            39.756
+          ]
+        },
+        "properties": {
+          "id": "za_1",
+          "pasture_id": "zaamin_alpine",
+          "name": "Urikli Mountain Stream",
+          "kind": "mountain_spring",
+          "status": "perennial"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "za_2",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            68.436,
+            39.728
+          ]
+        },
+        "properties": {
+          "id": "za_2",
+          "pasture_id": "zaamin_alpine",
+          "name": "Suffa Ridge Snowmelt Spring",
+          "kind": "mountain_spring",
+          "status": "perennial"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "ku_1",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            66.636,
+            40.236
+          ]
+        },
+        "properties": {
+          "id": "ku_1",
+          "pasture_id": "kushrabat_steppe",
+          "name": "Oqtepa Borehole Station",
+          "kind": "artesian_well",
+          "status": "perennial"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "ku_2",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            66.689,
+            40.269
+          ]
+        },
+        "properties": {
+          "id": "ku_2",
+          "pasture_id": "kushrabat_steppe",
+          "name": "Jushsoy Creek Trough",
+          "kind": "mountain_spring",
+          "status": "seasonal"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "gu_1",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            66.21,
+            38.63
+          ]
+        },
+        "properties": {
+          "id": "gu_1",
+          "pasture_id": "guzor_steppe",
+          "name": "Guzordaryo Diversion Weir",
+          "kind": "river_canal",
+          "status": "seasonal"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "gu_2",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            66.265,
+            38.6
+          ]
+        },
+        "properties": {
+          "id": "gu_2",
+          "pasture_id": "guzor_steppe",
+          "name": "Qorako'l Artesian Pump",
+          "kind": "artesian_well",
+          "status": "perennial"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "de_1",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            66.5,
+            38.355
+          ]
+        },
+        "properties": {
+          "id": "de_1",
+          "pasture_id": "dehqonobod_uplands",
+          "name": "Oqrabot Spring Intake",
+          "kind": "mountain_spring",
+          "status": "perennial"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "de_2",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            66.542,
+            38.324
+          ]
+        },
+        "properties": {
+          "id": "de_2",
+          "pasture_id": "dehqonobod_uplands",
+          "name": "Beshbuloq Cistern",
+          "kind": "mountain_spring",
+          "status": "perennial"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "bo_1",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            67.194,
+            38.238
+          ]
+        },
+        "properties": {
+          "id": "bo_1",
+          "pasture_id": "boysun_mountains",
+          "name": "Machay Gorge Spring",
+          "kind": "mountain_spring",
+          "status": "perennial"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "bo_2",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            67.234,
+            38.206
+          ]
+        },
+        "properties": {
+          "id": "bo_2",
+          "pasture_id": "boysun_mountains",
+          "name": "Kengdala Stream",
+          "kind": "river_canal",
+          "status": "perennial"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "oh_1",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            70.088,
+            41.052
+          ]
+        },
+        "properties": {
+          "id": "oh_1",
+          "pasture_id": "ohangaron_foothills",
+          "name": "Lashkarak Creek Intake",
+          "kind": "river_canal",
+          "status": "perennial"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "oh_2",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            70.13,
+            41.021
+          ]
+        },
+        "properties": {
+          "id": "oh_2",
+          "pasture_id": "ohangaron_foothills",
+          "name": "Ertoshsoy Spring",
+          "kind": "mountain_spring",
+          "status": "perennial"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "ka_1",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            70.525,
+            41.105
+          ]
+        },
+        "properties": {
+          "id": "ka_1",
+          "pasture_id": "kamchik_highland",
+          "name": "Chodaksoy Glacial Spring",
+          "kind": "mountain_spring",
+          "status": "perennial"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "ka_2",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            70.561,
+            41.077
+          ]
+        },
+        "properties": {
+          "id": "ka_2",
+          "pasture_id": "kamchik_highland",
+          "name": "Rezaksoy Reservoir Edge",
+          "kind": "river_canal",
+          "status": "perennial"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "so_1",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            71.111,
+            39.958
+          ]
+        },
+        "properties": {
+          "id": "so_1",
+          "pasture_id": "sokh_piedmont",
+          "name": "Sokh River Diversion Canal",
+          "kind": "river_canal",
+          "status": "perennial"
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "so_2",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            71.152,
+            39.984
+          ]
+        },
+        "properties": {
+          "id": "so_2",
+          "pasture_id": "sokh_piedmont",
+          "name": "Chashma Spring Station",
+          "kind": "mountain_spring",
+          "status": "perennial"
+        }
+      }
+    ]
+  }
+}

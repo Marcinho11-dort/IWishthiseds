@@ -1,0 +1,55 @@
+.condition-page { width: min(1280px, 100% - 2 * clamp(16px, 4vw, 68px)); margin: 0 auto 90px; padding-top: 90px; }
+.condition-mast { isolation: isolate; position: relative; overflow: hidden; border-radius: 14px; background: #192b23; padding: clamp(26px, 4vw, 64px); }
+.condition-mast img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 53%; }
+.condition-mast::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(80deg, #102419 3%, #102419e6 36%, #142a1a55 100%); }
+.condition-mast h1 { font: 650 clamp(2.5rem, 6vw, 5.6rem)/.99 var(--font-display); letter-spacing: -.055em; max-width: 18ch; }
+.condition-mast p { color: #e3ecdd; font-size: 1rem; max-width: 55ch; line-height: 1.55; margin-top: 15px; }
+.condition-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr); align-items: start; gap: clamp(20px, 4vw, 58px); margin-top: 35px; }
+.condition-section-title, .visit-history-heading { display: flex; align-items: center; gap: 10px; }
+.condition-section-title svg { flex: none; color: #b5cf8d; }
+.condition-page h2 { font: 650 clamp(1.35rem, 2.25vw, 2rem)/1.17 var(--font-display); letter-spacing: -.035em; }
+.condition-board > p, .condition-notebook > p { color: var(--text-secondary); margin: 12px 0 19px; line-height: 1.55; }
+.condition-page label { display: grid; gap: 6px; font-size: .8rem; color: #c4cfbf; }
+.condition-page :is(input, select, textarea) { color-scheme: dark; min-width: 0; max-width: 100%; width: 100%; border: 1px solid #425043; border-radius: 6px; background: #111a16; color: #eff4e9; padding: 9px 10px; font: inherit; }
+.condition-page textarea { resize: vertical; }
+.condition-tools, .condition-tabs { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; }
+.condition-tools small { color: var(--text-secondary); overflow-wrap: anywhere; }
+.condition-tools label { min-width: 95px; }
+.condition-tabs { margin: 17px 0 12px; gap: 5px; }
+.condition-tabs button { font: inherit; font-size: .82rem; color: var(--text-secondary); padding: 8px 11px; border: 1px solid var(--border-subtle); background: transparent; border-radius: 6px; }
+.condition-tabs button[aria-pressed=true] { background: #d8e7bd; color: #172718; }
+.condition-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .85rem; }
+.condition-table th, .condition-table td { padding: 9px 4px; border-bottom: 1px solid var(--border-subtle); }
+.condition-table thead th { color: var(--text-secondary); font-weight: 500; font-size: .75rem; }
+.condition-table :is(td, th) { text-align: right; }
+.condition-table th:first-child { text-align: left; width: 52%; }
+.condition-table tbody th { padding: 0; }
+.condition-table th button { display: grid; width: 100%; padding: 9px 5px; gap: 4px; background: none; border: none; color: inherit; text-align: left; overflow-wrap: anywhere; }
+.condition-table th strong { font: 600 .9rem/1.2 var(--font-sans); }
+.condition-table th small { color: var(--text-secondary); font-size: .74rem; }
+.condition-table tr[data-selected=true] { background: #243027; }
+.condition-table tbody tr:hover { background: #1a231e; }
+.condition-table td, .visit-history time { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.condition-table td[data-falling=true] { color: #ecc292; }
+.condition-notebook { min-width: 0; scroll-margin-top: 95px; padding: clamp(16px, 2vw, 28px); background: #19221c; border-top: 3px solid #b5cf8d; border-radius: 0 0 9px 9px; }
+.condition-notebook > label { margin-top: 18px; }
+.visit-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.visit-wide { grid-column: 1 / -1; }
+.visit-form button { justify-content: center; }
+.visit-status { font-size: .85rem; margin-top: 8px; color: #d4e7bd; }
+.visit-history-heading { border-top: 1px solid #39473d; margin-top: 16px; padding-top: 16px; justify-content: space-between; }
+.visit-history-heading h3 { font-size: 1rem; }
+.visit-history { list-style: none; padding: 0; margin: 8px 0 0; max-height: 350px; overflow: auto; }
+.visit-history li { display: grid; gap: 4px; padding: 12px 0; border-bottom: 1px solid #39473d; font-size: .85rem; overflow-wrap: anywhere; }
+.visit-history li p { white-space: pre-wrap; }
+.visit-history li span { color: var(--text-secondary); }
+.condition-plan { display: inline-flex; align-items: center; gap: 5px; color: #d4e7bd; margin-top: 16px; }
+@media (max-width: 790px) {
+  .condition-page { padding-top: 120px; }
+  .condition-layout { grid-template-columns: minmax(0, 1fr); }
+  .condition-board { min-width: 0; }
+  .condition-table { display: block; max-height: 52vh; overflow: auto; }
+  .condition-table :is(thead, tbody) { display: table; width: 100%; table-layout: fixed; }
+  .condition-table thead { position: sticky; top: 0; background: #141a17; }
+  .condition-mast { border-radius: 8px; }
+}

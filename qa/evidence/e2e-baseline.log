@@ -1,0 +1,29 @@
+PASS demo label visible 
+PASS greeting spoken (Edge TTS audio playing) 
+PASS audio level measured while speaking max level 0.572
+PASS mouth opening follows audio max mouth 0.535
+PASS mouth closed after silence 
+PASS grounded purpose answer - Explore (route /): the map with the temperature layer, district selection, an area card with statistics and provenance
+PASS navigated to /about http://localhost:5173/about
+PASS About content rendered 
+PASS returned to Explore 
+PASS area card for clicked region Central Core
+PASS url holds selection http://localhost:5173/?area=central-core
+PASS assistant stats match card & demo-labelled 41.9 in: Central Core has a mean surface temperature of 41.9 degrees Celsius on 2025-07-15, ranging from 41.2 to 42.5, with 96.0 percent valid coverage. This is demo dat
+PASS stats answer spoken 
+FAIL speech stopped immediately on new question 
+PASS hottest-3 order On 2025-07-15, the hottest 3 districts by mean surface temperature are Central Core at 41.9 degrees Celsius, Market Yards at 40.2 degrees Celsius, Old Town at 3
+PASS mouth closed after stop 
+PASS vegetation layer on (UI + map) 
+PASS unavailable layer explained honestly I couldn't do that. The buildings layer is unavailable: this dataset has no building geometry. Available layers: boundaries, heat, vegetatio
+PASS undo reversed vegetation layer 
+PASS compare page opened with result 
+PASS missing data reported as missing No valid surface-temperature observations for Harbor Flats on 2025-09-10 (missing, not zero). This is demo data.
+PASS missing evidence honest answer I don't have approved project knowledge about that, so I can't answer it reliably. I can explain the pages, methods, sources or the demo dat
+PASS unsupported action explained 
+PASS shared view restores compare http://localhost:5173/compare?area=central-core&cmp=elm-park
+PASS invalid shared params handled 
+PASS mobile: no horizontal overflow 
+console/page errors: 0 []
+
+25/26 passed
