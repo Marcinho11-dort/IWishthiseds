@@ -15,11 +15,9 @@ import {
   PinOff,
   ScanLine,
   Settings,
-  Shield,
   Sparkles,
   X,
 } from 'lucide-react'
-import { useAuth } from '../lib/auth'
 import { usePrefs } from '../lib/prefs'
 
 interface SidebarItem {
@@ -55,7 +53,6 @@ const SIDEBAR_GROUPS: { groupKey: string; items: SidebarItem[] }[] = [
       { to: '/sources', testId: 'nav-sources', labelKey: 'nav.sources', icon: Database },
       { to: '/about', testId: 'nav-about', labelKey: 'nav.about', icon: Info },
       { to: '/settings', testId: 'nav-settings', labelKey: 'nav.settings', icon: Settings },
-      { to: '/admin', testId: 'nav-admin', labelKey: 'nav.admin', icon: Shield },
     ],
   },
 ]
@@ -76,7 +73,6 @@ export function AppSidebar({
   onCloseMobile,
 }: AppSidebarProps) {
   const { t } = usePrefs()
-  const { user } = useAuth()
   const location = useLocation()
   const [hovered, setHovered] = useState(false)
   const [nuraForcedOpen, setNuraForcedOpen] = useState(false)
@@ -180,7 +176,6 @@ export function AppSidebar({
                     )}
                     <Icon
                       size={16}
-                      color={to === '/admin' && user?.role === 'admin' ? 'var(--meadow)' : undefined}
                       style={{ flexShrink: 0 }}
                     />
                     <span className="sidebar-link-label">{label}</span>
