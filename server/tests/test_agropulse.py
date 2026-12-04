@@ -26,6 +26,18 @@ def test_health_and_national_dataset(client: TestClient):
     assert body["dataset_status"] == "demo"
 
 
+def test_github_pages_origin_is_allowed_by_cors(client: TestClient):
+    r = client.options(
+        "/api/pastures?month=4",
+        headers={
+            "Origin": "https://marcinho11-dort.github.io",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+    assert r.status_code == 200
+    assert r.headers["access-control-allow-origin"] == "https://marcinho11-dort.github.io"
+
+
 def test_pastures_and_geojson_geometry(client: TestClient):
     r = client.get("/api/pastures?month=4")
     assert r.status_code == 200
