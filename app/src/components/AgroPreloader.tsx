@@ -1,25 +1,21 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import { CheckCircle2, Compass } from 'lucide-react'
+import { asset } from '../lib/asset'
 import { usePrefs } from '../lib/prefs'
-
-const UZ_SVG_PATH =
-  'M 22 36 L 78 35 L 130 48 L 168 68 L 195 82 L 234 102 L 266 118 L 281 138 L 298 135 ' +
-  'L 317 120 L 336 128 L 344 142 L 352 152 L 346 168 L 328 175 L 308 168 L 292 162 L 282 174 ' +
-  'L 268 188 L 252 198 L 240 205 L 222 204 L 200 198 L 181 182 L 160 162 L 136 146 L 114 134 ' +
-  'L 92 126 L 68 112 L 42 120 L 22 114 Z'
+import { fitBoundaryToSvg, type BoundaryRings, type LonLat } from '../lib/uzbekistanMap'
 
 const TELEMETRY_NODES = [
-  { x: 64, y: 74, label: 'Ustyurt' },
-  { x: 96, y: 66, label: 'Aralkum' },
-  { x: 118, y: 118, label: 'Khorezm' },
-  { x: 170, y: 152, label: 'Bukhara' },
-  { x: 186, y: 116, label: 'Kyzylkum' },
-  { x: 224, y: 140, label: 'Nuratau' },
-  { x: 254, y: 158, label: 'Zaamin' },
-  { x: 244, y: 186, label: 'Boysun' },
-  { x: 298, y: 132, label: 'Chimgan' },
-  { x: 332, y: 152, label: 'Andijan' },
+  { lon: 58.48, lat: 43.52, label: 'Ustyurt' },
+  { lon: 59.82, lat: 43.95, label: 'Aralkum' },
+  { lon: 61.22, lat: 41.32, label: 'Khorezm' },
+  { lon: 63.84, lat: 39.56, label: 'Bukhara' },
+  { lon: 64.61, lat: 41.73, label: 'Kyzylkum' },
+  { lon: 66.68, lat: 40.54, label: 'Nuratau' },
+  { lon: 68.41, lat: 39.74, label: 'Zaamin' },
+  { lon: 67.21, lat: 38.22, label: 'Boysun' },
+  { lon: 70.02, lat: 41.54, label: 'Chimgan' },
+  { lon: 72.94, lat: 40.82, label: 'Andijan' },
 ]
 
 const LOCK_CHECKS = [
@@ -34,7 +30,38 @@ export function AgroPreloader({ ready, onDone }: { ready: boolean; onDone: () =>
   const systemReduced = useReducedMotion()
   const reduced = prefs.reduceMotion || systemReduced
   const [progress, setProgress] = useState(16)
+  const [boundaryRings, setBoundaryRings] = useState<BoundaryRings>([])
   const startRef = useRef<number>(0)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    void fetch(asset('/data/uzbekistan_boundary.geojson'), { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error(`Boundary request failed: HTTP ${response.status}`)
+        const collection = await response.json() as GeoJSON.FeatureCollection
+        const feature = collection.features.find((item) => item.geometry?.type === 'MultiPolygon')
+        const geometry = feature?.geometry
+        if (!geometry || geometry.type !== 'MultiPolygon') {
+          throw new Error('Boundary GeoJSON does not contain a MultiPolygon')
+        }
+        const rings: BoundaryRings = geometry.coordinates.map((polygon) => {
+          const ring = polygon[0]
+          if (!ring || ring.length < 4) throw new Error('Boundary polygon has no valid exterior ring')
+          return ring.map(([lon, lat]): LonLat => {
+            if (!Number.isFinite(lon) || !Number.isFinite(lat)) {
+              throw new Error('Boundary contains an invalid coordinate')
+            }
+            return [lon, lat]
+          })
+        })
+        if (!rings.length) throw new Error('Boundary GeoJSON has no exterior rings')
+        setBoundaryRings(rings)
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) console.error('Unable to load Uzbekistan boundary for the startup screen.', error)
+      })
+    return () => controller.abort()
+  }, [])
 
   useEffect(() => {
     if (ready) {
@@ -54,6 +81,7 @@ export function AgroPreloader({ ready, onDone }: { ready: boolean; onDone: () =>
 
   const statusMsg =
     progress < 36 ? t('loader.step1') : progress < 68 ? t('loader.step2') : t('loader.step3')
+  const boundary = useMemo(() => fitBoundaryToSvg(boundaryRings, 360, 220, 15), [boundaryRings])
 
   return (
       <motion.div
@@ -106,8 +134,9 @@ export function AgroPreloader({ ready, onDone }: { ready: boolean; onDone: () =>
             </defs>
 
             <motion.path
-              d={UZ_SVG_PATH}
+              d={boundary.path}
               fill="url(#uzFillStudio)"
+              fillRule="evenodd"
               stroke="url(#uzStrokeStudio)"
               strokeWidth={1.8}
               strokeLinejoin="round"
@@ -119,12 +148,13 @@ export function AgroPreloader({ ready, onDone }: { ready: boolean; onDone: () =>
             {TELEMETRY_NODES.map((n, idx) => (
               <motion.g
                 key={n.label}
+                transform={`translate(${boundary.project([n.lon, n.lat]).join(' ')})`}
                 initial={{ opacity: 0, scale: 0.85 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 0.14 + idx * 0.06, duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
               >
-                <circle cx={n.x} cy={n.y} r={3.2} fill="#f2f0ea" stroke="#090b0e" strokeWidth={1.2} />
-                <text x={n.x + 6} y={n.y + 3} fontSize="7.6" fill="#a1a9b5" fontFamily="IBM Plex Mono, monospace">
+                <circle r={3.2} fill="#f2f0ea" stroke="#090b0e" strokeWidth={1.2} />
+                <text x={6} y={3} fontSize="7.6" fill="#a1a9b5" fontFamily="IBM Plex Mono, monospace">
                   {n.label}
                 </text>
               </motion.g>

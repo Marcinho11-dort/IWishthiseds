@@ -179,6 +179,7 @@ export interface PasturesIndexResponse {
     bbox: [number, number, number, number]
     zoom: number
     border_ring: [number, number][]
+    border_rings?: [number, number][][]
   }
   months: string[]
   month_index: number

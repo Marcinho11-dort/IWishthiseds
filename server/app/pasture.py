@@ -300,6 +300,10 @@ class PastureDataset:
 
     def geo_payload(self, month_index: int | None = None) -> dict[str, Any]:
         m = self.clamp_month(month_index)
+        country = self.raw.get("country") or {}
+        border_rings = country.get("border_rings") or (
+            [country["border_ring"]] if country.get("border_ring") else []
+        )
         pasture_features = []
         paddock_features = []
         route_features = []
@@ -358,7 +362,7 @@ class PastureDataset:
                 "features": [{
                     "type": "Feature",
                     "id": "uzbekistan_border",
-                    "geometry": {"type": "LineString", "coordinates": (self.raw.get("country") or {}).get("border_ring", [])},
+                    "geometry": {"type": "MultiLineString", "coordinates": border_rings},
                     "properties": {"name": "Uzbekistan"},
                 }],
             },

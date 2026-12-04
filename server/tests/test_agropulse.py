@@ -43,10 +43,15 @@ def test_pastures_and_geojson_geometry(client: TestClient):
     assert r.status_code == 200
     data = r.json()
     assert len(data["pastures"]) == 24
+    assert len(data["country"]["border_rings"]) >= 5
+    assert max(map(len, data["country"]["border_rings"])) > 1000
     assert data["month_label"] == "May"
     assert all(p.get("panorama", "").startswith("/panoramas/") for p in data["pastures"])
 
     geo = client.get("/api/pastures/geo?month=4").json()
+    border = geo["country_border"]["features"][0]["geometry"]
+    assert border["type"] == "MultiLineString"
+    assert len(border["coordinates"]) >= 5
     assert len(geo["pastures"]["features"]) == 24
     assert len(geo["paddocks"]["features"]) == 90
     assert len(geo["waters"]["features"]) == 48

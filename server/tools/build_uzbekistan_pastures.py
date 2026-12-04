@@ -3,6 +3,7 @@
 Outputs:
   - server/data/pastures_uzbekistan.json
   - app/public/data/pastures_uzbekistan.json
+  - app/public/data/uzbekistan_boundary.geojson
 """
 from __future__ import annotations
 
@@ -13,19 +14,44 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SERVER_OUT = ROOT / "server" / "data" / "pastures_uzbekistan.json"
 APP_OUT = ROOT / "app" / "public" / "data" / "pastures_uzbekistan.json"
+BOUNDARY_SOURCE = ROOT / "server" / "data" / "uzbekistan_boundary.geojson"
+APP_BOUNDARY_OUT = ROOT / "app" / "public" / "data" / "uzbekistan_boundary.geojson"
 
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
-UZBEKISTAN_BORDER_RING = [
-    [56.00, 45.58], [58.50, 45.59], [61.00, 45.05], [62.90, 44.30], [64.10, 43.75],
-    [66.15, 42.95], [67.70, 42.30], [68.40, 41.45], [69.30, 41.55], [70.20, 42.20],
-    [71.25, 41.90], [71.75, 41.35], [72.95, 41.20], [73.14, 40.75], [72.90, 40.20],
-    [71.70, 39.95], [70.80, 40.25], [70.40, 40.80], [69.60, 40.95], [69.10, 40.35],
-    [68.50, 40.05], [67.60, 39.55], [67.95, 38.75], [68.35, 37.90], [67.80, 37.18],
-    [66.50, 37.35], [65.65, 37.85], [64.40, 38.90], [63.55, 39.65], [62.20, 40.15],
-    [61.20, 41.05], [60.05, 41.25], [58.65, 41.95], [57.10, 41.20], [56.02, 41.32],
-    [56.00, 45.58],
-]
+
+def load_uzbekistan_border_rings() -> list[list[list[float]]]:
+    source = json.loads(BOUNDARY_SOURCE.read_text(encoding="utf-8"))
+    feature = next(
+        (f for f in source["features"] if f.get("properties", {}).get("shapeISO") == "UZB"),
+        None,
+    )
+    if not feature:
+        raise ValueError(f"Uzbekistan boundary is missing from {BOUNDARY_SOURCE}")
+
+    geometry = feature["geometry"]
+    if geometry["type"] == "Polygon":
+        polygons = [geometry["coordinates"]]
+    elif geometry["type"] == "MultiPolygon":
+        polygons = geometry["coordinates"]
+    else:
+        raise ValueError(f"Unsupported boundary geometry: {geometry['type']}")
+
+    rings = [
+        [[float(lon), float(lat)] for lon, lat in polygon[0]]
+        for polygon in polygons
+        if polygon and len(polygon[0]) >= 4
+    ]
+    if not rings:
+        raise ValueError("Uzbekistan boundary has no valid exterior rings")
+    return rings
+
+
+def _ring_area(ring: list[list[float]]) -> float:
+    return abs(sum(
+        ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1]
+        for i in range(len(ring) - 1)
+    )) / 2
 
 
 def _make_irregular_polygon(
@@ -336,6 +362,8 @@ PADDOCK_LABELS = ["A", "B", "C", "D"]
 
 
 def build_dataset() -> dict:
+    border_rings = load_uzbekistan_border_rings()
+    main_border_ring = max(border_rings, key=_ring_area)
     pastures = []
     water_features = []
 
@@ -430,7 +458,7 @@ def build_dataset() -> dict:
 
     dataset = {
         "schema": "agropulse-uzbekistan@1.0",
-        "version": "uz-pasture-v1.0",
+        "version": "uz-pasture-v2.1",
         "title": "AgroPulse Uzbekistan — National Pasture & Rotational Grazing Atlas",
         "status": "demo",
         "disclosure": (
@@ -443,7 +471,8 @@ def build_dataset() -> dict:
             "center": [64.58, 41.38],
             "bbox": [55.99, 37.17, 73.15, 45.59],
             "zoom": 5.35,
-            "border_ring": UZBEKISTAN_BORDER_RING,
+            "border_ring": main_border_ring,
+            "border_rings": border_rings,
         },
         "months": MONTHS,
         "default_month_index": 4,  # May (peak steppe & alpine transition)
@@ -485,6 +514,17 @@ def build_dataset() -> dict:
         },
         "sources": [
             {
+                "id": "uzbekistan_administrative_boundary",
+                "title": "Uzbekistan administrative boundary (ADM0)",
+                "publisher": "geoBoundaries / OpenStreetMap contributors",
+                "kind": "administrative_boundary",
+                "url": "https://www.geoboundaries.org/",
+                "notes": (
+                    "Simplified 2017 national boundary; sourced from OpenStreetMap and distributed under "
+                    "Open Data Commons Open Database License 1.0."
+                ),
+            },
+            {
                 "id": "aws_terrarium_dem",
                 "title": "AWS Open Data Mapzen Terrarium 3D DEM",
                 "publisher": "Amazon Web Services / Open Data",
@@ -519,6 +559,7 @@ def main() -> None:
     ds = build_dataset()
     SERVER_OUT.parent.mkdir(parents=True, exist_ok=True)
     APP_OUT.parent.mkdir(parents=True, exist_ok=True)
+    APP_BOUNDARY_OUT.write_bytes(BOUNDARY_SOURCE.read_bytes())
     text = json.dumps(ds, ensure_ascii=False, indent=2)
     SERVER_OUT.write_text(text, encoding="utf-8")
     APP_OUT.write_text(text, encoding="utf-8")

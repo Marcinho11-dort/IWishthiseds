@@ -32,6 +32,7 @@ import { type PastureSummary } from '../lib/api'
 import { formatConditionLabel, formatWaterStatus } from '../lib/formatLabels'
 import { usePrefs } from '../lib/prefs'
 import { asset } from '../lib/asset'
+import { fitBoundaryToSvg } from '../lib/uzbekistanMap'
 import { useApp } from '../lib/store'
 import { buildShepherdBriefingText, useVoiceShepherd } from '../lib/voiceBriefing'
 
@@ -65,16 +66,6 @@ function compassLabel(deg: number): string {
   return dirs[Math.round((((deg % 360) + 360) % 360) / 45) % 8]
 }
 
-function projectUzToSvg(lon: number, lat: number, w = 260, h = 156): [number, number] {
-  const minLon = 55.6
-  const maxLon = 73.5
-  const minLat = 36.8
-  const maxLat = 45.8
-  const x = 10 + ((lon - minLon) / (maxLon - minLon)) * (w - 20)
-  const y = h - 10 - ((lat - minLat) / (maxLat - minLat)) * (h - 20)
-  return [x, y]
-}
-
 export function Field360Page() {
   const { prefs, t, monthName } = usePrefs()
   const voice = useVoiceShepherd()
@@ -92,6 +83,11 @@ export function Field360Page() {
     simulation,
     monthIndex,
   } = useApp()
+  const borderRings = useMemo(() => {
+    if (index?.country.border_rings?.length) return index.country.border_rings
+    return index?.country.border_ring?.length ? [index.country.border_ring] : []
+  }, [index?.country.border_ring, index?.country.border_rings])
+  const countryMap = useMemo(() => fitBoundaryToSvg(borderRings, 260, 156, 10), [borderRings])
 
   const [viewportEngine, setViewportEngine] = useState<ViewportEngine>('photo360')
   const containerRef = useRef<HTMLDivElement>(null)
@@ -891,23 +887,24 @@ export function Field360Page() {
                 viewBox="0 0 260 156"
                 style={{ width: '100%', height: 142, background: 'var(--bg-deep)', borderRadius: 8, border: '1px solid var(--border-subtle)' }}
               >
-                {index?.country.border_ring && (
+                {borderRings.map((ring, ringIndex) => (
                   <polygon
-                    points={index.country.border_ring.map((c) => projectUzToSvg(c[0], c[1]).join(',')).join(' ')}
+                    key={`country-border-${ringIndex}`}
+                    points={ring.map((coordinate) => countryMap.project(coordinate).join(',')).join(' ')}
                     fill="rgba(47, 184, 128, 0.08)"
                     stroke="rgba(242, 240, 234, 0.34)"
                     strokeWidth={1.1}
                   />
-                )}
+                ))}
                 {submitted && secretPasture && guessId && (() => {
                   const g = index?.pastures.find((p) => p.id === guessId)
                   if (!g) return null
-                  const [x1, y1] = projectUzToSvg(g.center[0], g.center[1])
-                  const [x2, y2] = projectUzToSvg(secretPasture.center[0], secretPasture.center[1])
+                  const [x1, y1] = countryMap.project(g.center)
+                  const [x2, y2] = countryMap.project(secretPasture.center)
                   return <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#d89b3c" strokeWidth={1.6} strokeDasharray="4 3" />
                 })()}
                 {index?.pastures.map((p) => {
-                  const [x, y] = projectUzToSvg(p.center[0], p.center[1])
+                  const [x, y] = countryMap.project(p.center)
                   const isGuess = p.id === guessId
                   const isSecret = submitted && secretPasture?.id === p.id
                   return (

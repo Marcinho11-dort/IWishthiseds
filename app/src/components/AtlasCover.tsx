@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ArrowUpRight, Camera, ChevronDown, ChevronLeft, ChevronRight, Crosshair, MapPin } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { NdviSparkline } from './NdviSparkline'
 import { useApp } from '../lib/store'
 import { usePrefs } from '../lib/prefs'
 import { asset } from '../lib/asset'
+import { fitBoundaryToSvg } from '../lib/uzbekistanMap'
 
 const formatCoordinate = (n: number, positive: string, negative: string) =>
   `${Math.abs(n).toFixed(2)}°${n >= 0 ? positive : negative}`
@@ -39,10 +40,14 @@ export function AtlasCover({ ready }: { ready: boolean }) {
     navigate(route)
   }
 
-  // Equirectangular projection, scaled to the country's mean latitude.
-  const project = ([lon, lat]: number[]) => [12 + (lon - 55.5) * 13, 8 + (45.9 - lat) * 17]
-  const outline = (index?.country.border_ring ?? []).map(point => project(point).join(',')).join(' ')
-  const pin = station && project(station.center)
+  const boundary = useMemo(() => {
+    const rings = index?.country.border_rings?.length
+      ? index.country.border_rings
+      : index?.country.border_ring?.length ? [index.country.border_ring] : []
+    return fitBoundaryToSvg(rings, 254, 173, 9)
+  }, [index?.country.border_ring, index?.country.border_rings])
+  const pin = station && boundary.project(station.center)
+  const outline = boundary.path
   return (
     <section ref={setCover} className="atlas-cover" data-ready={ready} data-visible={photoVisible} data-testid="atlas-cover">
       <div className="atlas-landscape" aria-hidden="true">
@@ -66,13 +71,13 @@ export function AtlasCover({ ready }: { ready: boolean }) {
           {outline && <div className="atlas-locator" aria-hidden="true">
             <svg viewBox="0 0 254 173" fill="none">
               <defs><pattern id="atlas-crosses" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M8 10h4m-2-2v4" stroke="currentColor" opacity=".34" strokeWidth=".6" /></pattern>
-                <clipPath id="atlas-country"><polygon points={outline} /></clipPath>
+                <clipPath id="atlas-country"><path d={outline} clipRule="evenodd" /></clipPath>
                 <linearGradient id="atlas-swath"><stop stopColor="#d6f6a5" stopOpacity="0" /><stop offset="1" stopColor="#d6f6a5" stopOpacity=".32" /></linearGradient>
               </defs>
               <rect width="254" height="173" fill="url(#atlas-crosses)" />
-              <polygon points={outline} fill="#cdebc6" fillOpacity=".08" stroke="currentColor" strokeWidth="1.2" />
+              <path d={outline} fill="#cdebc6" fillOpacity=".08" fillRule="evenodd" stroke="currentColor" strokeWidth="1.2" />
               <g clipPath="url(#atlas-country)"><g className="atlas-map-sweep"><rect x="-52" width="52" height="173" fill="url(#atlas-swath)" /><path d="M0 0v173" stroke="#d6f6a5" strokeWidth=".8" /></g></g>
-              {stations.map(p => { const [x, y] = project(p.center); return <circle key={p.id} cx={x} cy={y} r="1.6" fill="currentColor" /> })}
+              {stations.map(p => { const [x, y] = boundary.project(p.center); return <circle key={p.id} cx={x} cy={y} r="1.6" fill="currentColor" /> })}
               {pin && <g key={station.id} transform={`translate(${pin[0]} ${pin[1]})`}>
                 <path d="M-22 0h15m14 0h15M0-22v15m0 14v15" stroke="#d2ff85" strokeWidth=".7" />
                 <circle className="atlas-pin-ring" r="7" stroke="#d2ff85" /><circle r="3.5" fill="#d2ff85" />
