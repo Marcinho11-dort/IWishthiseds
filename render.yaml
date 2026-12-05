@@ -23,7 +23,7 @@ services:
       # Owner-only endpoints stay locked unless a token is supplied.
       - key: OWNER_TOKEN
         generateValue: true
-      # Optional: set in the Render dashboard to turn on live Gemini chat/vision/STT.
+      # Optional: set in the Render dashboard to turn on live Gemini chat/STT.
       - key: GEMINI_API_KEY
         sync: false
       # Optional free-tier data sources.
@@ -32,8 +32,6 @@ services:
       - key: COPERNICUS_CLIENT_ID
         sync: false
       - key: COPERNICUS_CLIENT_SECRET
-        sync: false
-      - key: PLANTNET_API_KEY
         sync: false
       - key: TELEGRAM_BOT_TOKEN
         sync: false

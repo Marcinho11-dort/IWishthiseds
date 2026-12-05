@@ -5,7 +5,6 @@ import * as maplibregl from 'maplibre-gl'
 import { AnimatePresence, motion } from 'motion/react'
 import {
   ChevronDown,
-  Compass,
   Coins,
   Droplets,
   Flame,
@@ -14,16 +13,23 @@ import {
   Mountain,
   Radio,
   Route,
-  ScanLine,
+  Waves,
   X,
 } from 'lucide-react'
-import { api, type FirmsUzbekistanResult } from '../lib/api'
+import { API, api, type FirmsUzbekistanResult } from '../lib/api'
 import { formatWaterStatus } from '../lib/formatLabels'
 import { ensureMaplibreWorker } from '../lib/maplibreWorker'
 import { usePrefs } from '../lib/prefs'
 import { useApp } from '../lib/store'
+import { FloodPanel } from './FloodPanel'
 
 ensureMaplibreWorker()
+
+const apiBase = API.replace(/\/$/, '')
+const satelliteTileUrl = apiBase
+  ? `${apiBase}/api/tiles/satellite/{z}/{x}/{y}`
+  : 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+const demTileUrl = `${apiBase}/api/tiles/dem/{z}/{x}/{y}`
 
 function ndviColorExpr(): maplibregl.ExpressionSpecification {
   return [
@@ -61,7 +67,7 @@ function makeWaterRadiiGeo(waters: GeoJSON.FeatureCollection): GeoJSON.FeatureCo
   return { type: 'FeatureCollection', features }
 }
 
-export function PastureMap() {
+export function PastureMap({ floodFocus = false }: { floodFocus?: boolean }) {
   const navigate = useNavigate()
   const { prefs, t } = usePrefs()
   const {
@@ -74,12 +80,12 @@ export function PastureMap() {
     setTerrain3d,
     cameraTarget,
     flyNational,
-    setFieldMode,
   } = useApp()
 
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<maplibregl.Map | null>(null)
   const [mapReady, setMapReady] = useState(false)
+  const [mapError, setMapError] = useState<string | null>(null)
   const markersRef = useRef<maplibregl.Marker[]>([])
   const fireMarkersRef = useRef<maplibregl.Marker[]>([])
   const herdMarkerRef = useRef<maplibregl.Marker | null>(null)
@@ -88,16 +94,18 @@ export function PastureMap() {
 
   // Real interactive layer controls + Live NASA FIRMS VIIRS Thermal Hotspots
   const [layersOpen, setLayersOpen] = useState(false)
-  const [showPaddocks, setShowPaddocks] = useState(true)
-  const [showWaterRadii, setShowWaterRadii] = useState(true)
-  const [showRoutes, setShowRoutes] = useState(true)
-  const [showFirms, setShowFirms] = useState(true)
+  const [floodOpen, setFloodOpen] = useState(floodFocus)
+  const [showPaddocks, setShowPaddocks] = useState(!floodFocus)
+  const [showWaterRadii, setShowWaterRadii] = useState(!floodFocus)
+  const [showRoutes, setShowRoutes] = useState(!floodFocus)
+  const [showFirms, setShowFirms] = useState(!floodFocus)
   const [firmsData, setFirmsData] = useState<FirmsUzbekistanResult | null>(null)
   const [activeFire, setActiveFire] = useState<{ lat: number; lon: number; frp_mw: number; date: string } | null>(null)
   const [popupOpen, setPopupOpen] = useState(false)
   const activeLayerCount = [terrain3d, showPaddocks, showWaterRadii, showRoutes, showFirms].filter(Boolean).length
 
   useEffect(() => {
+    if (floodFocus) return
     let alive = true
     void api.firmsUzbekistan()
       .then((res) => {
@@ -107,7 +115,7 @@ export function PastureMap() {
     return () => {
       alive = false
     }
-  }, [])
+  }, [floodFocus])
 
   const waterRadiiGeo = useMemo(
     () => (geo ? makeWaterRadiiGeo(geo.waters) : { type: 'FeatureCollection' as const, features: [] }),
@@ -119,9 +127,9 @@ export function PastureMap() {
     if (!containerRef.current || mapRef.current) return
     const map = new maplibregl.Map({
       container: containerRef.current,
-      center: [64.58, 41.38],
-      zoom: 5.35,
-      pitch: 32,
+      center: floodFocus ? [68.43, 40.53] : [64.58, 41.38],
+      zoom: floodFocus ? 9.1 : 5.35,
+      pitch: floodFocus ? 0 : 32,
       bearing: 0,
       maxPitch: 78,
       style: {
@@ -136,14 +144,21 @@ export function PastureMap() {
         sources: {
           basemap: {
             type: 'raster',
-            tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+            tiles: [satelliteTileUrl],
             tileSize: 256,
             maxzoom: 17,
             attribution: 'Esri World Imagery',
           },
-          terrarium: {
+          'terrarium-terrain': {
             type: 'raster-dem',
-            tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
+            tiles: [demTileUrl],
+            encoding: 'terrarium',
+            tileSize: 256,
+            maxzoom: 15,
+          },
+          'terrarium-hillshade': {
+            type: 'raster-dem',
+            tiles: [demTileUrl],
             encoding: 'terrarium',
             tileSize: 256,
             maxzoom: 15,
@@ -159,7 +174,7 @@ export function PastureMap() {
           {
             id: 'terrain-hillshade',
             type: 'hillshade',
-            source: 'terrarium',
+            source: 'terrarium-hillshade',
             paint: {
               'hillshade-exaggeration': 0.52,
               'hillshade-shadow-color': '#090b0f',
@@ -172,9 +187,16 @@ export function PastureMap() {
     })
 
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right')
+    map.on('error', (event) => {
+      const message = event.error?.message
+      if (typeof message === 'string' && /style|source|tile/i.test(message)) {
+        setMapError(message)
+      }
+    })
 
     map.on('style.load', () => {
-      map.setTerrain({ source: 'terrarium', exaggeration: 1.85 })
+      setMapError(null)
+      map.setTerrain(floodFocus ? null : { source: 'terrarium-terrain', exaggeration: 1.85 })
 
       const empty: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] }
       map.addSource('uz-border', { type: 'geojson', data: empty })
@@ -353,6 +375,29 @@ export function PastureMap() {
         },
       })
 
+      if (floodFocus) {
+        for (const id of [
+          'uz-border-aura',
+          'uz-border-glow',
+          'pasture-national-glow',
+          'water-radii-fill',
+          'water-radii-line',
+          'pastures-halo',
+          'pastures-outline',
+          'paddocks-3d',
+          'rotation-routes-glow',
+          'rotation-routes-line',
+          'firms-glow',
+          'firms-core',
+          'migration-route-glow',
+          'migration-route-line',
+          'migration-route-pts',
+          'field-visits-pins',
+        ]) {
+          map.setLayoutProperty(id, 'visibility', 'none')
+        }
+      }
+
       const setPointer = () => { map.getCanvas().style.cursor = 'pointer' }
       const clearPointer = () => { map.getCanvas().style.cursor = '' }
       map.on('mouseenter', 'pastures-halo', setPointer)
@@ -404,14 +449,14 @@ export function PastureMap() {
       mapRef.current = null
       setMapReady(false)
     }
-  }, [])
+  }, [floodFocus])
 
   // Toggle 3D Terrain DEM exaggeration
   useEffect(() => {
     const map = mapRef.current
     if (!map || !mapReady) return
-    map.setTerrain(terrain3d ? { source: 'terrarium', exaggeration: 1.85 } : null)
-  }, [terrain3d, mapReady])
+    map.setTerrain(!floodFocus && terrain3d ? { source: 'terrarium-terrain', exaggeration: 1.85 } : null)
+  }, [terrain3d, mapReady, floodFocus])
 
   // Sync GeoJSON sources reliably once BOTH mapReady AND geo exist!
   useEffect(() => {
@@ -438,7 +483,7 @@ export function PastureMap() {
   // Sync Live NASA FIRMS GeoJSON source + crisp glowing top thermal hotspot markers
   useEffect(() => {
     const map = mapRef.current
-    if (!map || !mapReady || !firmsData?.geojson) return
+    if (!map || !mapReady || !firmsData?.geojson || floodFocus) return
     ;(map.getSource('firms-src') as maplibregl.GeoJSONSource | undefined)?.setData(firmsData.geojson)
 
     fireMarkersRef.current.forEach((m) => m.remove())
@@ -457,12 +502,13 @@ export function PastureMap() {
       }
       fireMarkersRef.current.push(new maplibregl.Marker({ element: dot }).setLngLat([h.lon, h.lat]).addTo(map))
     }
-  }, [firmsData, mapReady, showFirms])
+  }, [firmsData, mapReady, showFirms, floodFocus])
 
   // Toggle interactive map layers cleanly
   useEffect(() => {
     const map = mapRef.current
     if (!map || !mapReady) return
+    if (floodFocus) return
     const setVis = (id: string, on: boolean) => {
       if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none')
     }
@@ -476,12 +522,12 @@ export function PastureMap() {
     if (herdMarkerRef.current) {
       herdMarkerRef.current.getElement().style.display = showRoutes ? 'block' : 'none'
     }
-  }, [mapReady, showPaddocks, showWaterRadii, showRoutes, showFirms])
+  }, [mapReady, showPaddocks, showWaterRadii, showRoutes, showFirms, floodFocus])
 
   // Zero-lag DOM Marker animating GPS Herd Beacon along selected pasture's rotational route (no GeoJSON tile worker lag!)
   useEffect(() => {
     const map = mapRef.current
-    if (!map || !mapReady || !selectedDetail?.rotation_route || selectedDetail.rotation_route.length < 2) return
+    if (!map || !mapReady || floodFocus || !selectedDetail?.rotation_route || selectedDetail.rotation_route.length < 2) return
     const pts = selectedDetail.rotation_route
     if (!herdMarkerRef.current) {
       const el = document.createElement('div')
@@ -504,12 +550,12 @@ export function PastureMap() {
       marker.setLngLat([lon, lat])
     }, 100)
     return () => window.clearInterval(timer)
-  }, [mapReady, selectedDetail])
+  }, [mapReady, selectedDetail, floodFocus])
 
   // Update interactive pasture pill markers & water pins
   useEffect(() => {
     const map = mapRef.current
-    if (!map || !mapReady || !index || !geo) return
+    if (!map || !mapReady || !index || !geo || floodFocus) return
     markersRef.current.forEach((m) => m.remove())
     markersRef.current = []
 
@@ -562,12 +608,12 @@ export function PastureMap() {
       const mk = new maplibregl.Marker({ element: btn, anchor: 'bottom' }).setLngLat(p.center).addTo(map)
       markersRef.current.push(mk)
     }
-  }, [index, geo, selectedId, mapReady, prefs.lang, t])
+  }, [index, geo, selectedId, mapReady, prefs.lang, t, floodFocus])
 
   // Smooth camera flights
   useEffect(() => {
     const map = mapRef.current
-    if (!map || !mapReady || !cameraTarget) return
+    if (!map || !mapReady || !cameraTarget || floodFocus) return
     map.flyTo({
       center: cameraTarget.center,
       zoom: cameraTarget.zoom,
@@ -576,7 +622,7 @@ export function PastureMap() {
       duration: 1450,
       essential: true,
     })
-  }, [cameraTarget, mapReady])
+  }, [cameraTarget, mapReady, floodFocus])
 
   // NURA 3D Tour & Visual Q&A live camera choreography (focuses zone elevation/water, orbits 3D mountains, or opens FIRMS radar)
   useEffect(() => {
@@ -742,7 +788,7 @@ export function PastureMap() {
   useEffect(() => {
     const loadVisits = () => {
       const map = mapRef.current
-      if (!map || !mapReady) return
+      if (!map || !mapReady || floodFocus) return
       void api
         .listVisits(undefined, index?.version, 100)
         .then((res) => {
@@ -777,12 +823,56 @@ export function PastureMap() {
     loadVisits()
     window.addEventListener('agropulse:visit-saved', loadVisits)
     return () => window.removeEventListener('agropulse:visit-saved', loadVisits)
-  }, [index, mapReady])
+  }, [index, mapReady, floodFocus])
 
   return (
     <div style={{ position: 'absolute', inset: 0 }} data-testid="pasture-map">
       <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
+      {mapError && (
+        <div
+          role="alert"
+          className="glass-surface"
+          style={{
+            position: 'absolute',
+            left: '50%',
+            top: '50%',
+            transform: 'translate(-50%, -50%)',
+            zIndex: 30,
+            width: 'min(360px, calc(100% - 32px))',
+            padding: 16,
+            textAlign: 'center',
+          }}
+        >
+          <strong style={{ display: 'block', marginBottom: 6 }}>Map display is temporarily unavailable</strong>
+          <div style={{ color: 'var(--text-secondary)', fontSize: '0.78rem', marginBottom: 12 }}>
+            The map tiles or terrain could not be loaded. Check the network or backend connection.
+          </div>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => {
+              setMapError(null)
+              mapRef.current?.resize()
+            }}
+          >
+            Retry map
+          </button>
+        </div>
+      )}
 
+      {floodFocus && !floodOpen && (
+        <button
+          type="button"
+          className="glass-pill flood-map-reopen"
+          onClick={() => setFloodOpen(true)}
+          aria-label="Open Sardoba flood results"
+        >
+          <Waves size={14} color="#22d3ee" /> Flood impact results
+        </button>
+      )}
+
+      {!floodFocus && (
+      <>
       {/* Right-top compact HUD bar + Collapsible Map Layers Drawer (unclutters 3D canvas!) */}
       <div
         className="desktop-only-hud"
@@ -814,7 +904,10 @@ export function PastureMap() {
             className="glass-pill"
             data-testid="btn-map-layers-box"
             aria-expanded={layersOpen}
-            onClick={() => setLayersOpen((o) => !o)}
+            onClick={() => {
+              setLayersOpen((o) => !o)
+              setFloodOpen(false)
+            }}
             style={{
               borderColor: layersOpen ? 'rgba(47, 184, 128, 0.5)' : undefined,
               background: layersOpen ? 'rgba(18, 28, 25, 0.94)' : undefined,
@@ -832,6 +925,24 @@ export function PastureMap() {
                 transition: 'transform 160ms ease',
               }}
             />
+          </button>
+          <button
+            type="button"
+            className="glass-pill"
+            data-testid="btn-toggle-flood"
+            aria-expanded={floodOpen}
+            title="Uzspace Challenge 1 — Sardoba flood extent and exposed assets"
+            onClick={() => {
+              setFloodOpen((o) => !o)
+              setLayersOpen(false)
+            }}
+            style={{
+              borderColor: floodOpen ? 'rgba(34, 211, 238, 0.55)' : undefined,
+              background: floodOpen ? 'rgba(8, 30, 40, 0.94)' : undefined,
+            }}
+          >
+            <Waves size={14} color="#22d3ee" />
+            <span>Sardoba 2020</span>
           </button>
         </div>
 
@@ -926,10 +1037,15 @@ export function PastureMap() {
           )}
         </AnimatePresence>
       </div>
+      </>
+      )}
+
+      {/* Uzspace Challenge 1: Sardoba flood extent & exposed assets (existing /map page, no new route) */}
+      <FloodPanel mapRef={mapRef} mapReady={mapReady} open={floodOpen} onClose={() => setFloodOpen(false)} />
 
       {/* Clicked NASA FIRMS Thermal Hotspot Mini-Card */}
       <AnimatePresence>
-        {activeFire && (
+        {!floodFocus && activeFire && (
           <motion.div
             className="glass-surface desktop-only-hud"
             initial={{ opacity: 0, y: -8 }}
@@ -1029,12 +1145,6 @@ export function PastureMap() {
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
-              <button type="button" className="btn-primary" style={{ justifyContent: 'center', fontSize: '0.73rem', padding: '7px 8px' }} onClick={() => { setFieldMode('roam'); navigate('/field') }}>
-                <Compass size={13} /> {t('map.walk360')}
-              </button>
-              <button type="button" className="btn-secondary" style={{ justifyContent: 'center', fontSize: '0.73rem', padding: '7px 8px' }} onClick={() => navigate('/vision')}>
-                <ScanLine size={13} color="#34d399" /> {t('nav.vision')}
-              </button>
               <button type="button" className="btn-secondary" style={{ justifyContent: 'center', fontSize: '0.73rem', padding: '7px 8px' }} onClick={() => navigate('/hub?tab=vf')}>
                 <Radio size={13} color="#38bdf8" /> {t('map.virtualFence')}
               </button>

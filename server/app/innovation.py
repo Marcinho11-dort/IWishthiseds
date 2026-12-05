@@ -1,7 +1,6 @@
-"""AgroPulse V5 Beyond-Maps Science, Vision AI, Climate-Fintech & Shepherd Alert Engines."""
+"""AgroPulse V5 climate science, fintech & shepherd alert engines."""
 from __future__ import annotations
 
-import base64
 import json
 import math
 import re
@@ -18,25 +17,6 @@ from .pasture import store
 _POWER_CACHE: dict[str, tuple[float, dict]] = {}
 _DUST_CACHE: dict[str, tuple[float, dict]] = {}
 _THI_CACHE: dict[str, tuple[float, dict]] = {}
-_VISION_CACHE: dict[str, dict] = {}
-
-AGROPULSE_VISION_SYSTEM = """You are AgroPulse AI, Uzbekistan's autonomous rangeland agronomy & remote-sensing diagnostic intelligence.
-CRITICAL IDENTITY RULE: NEVER state or hint that you are Gemini, Google, Agnes, Groq, OpenAI, GPT, or any third-party model or version number. You are strictly AgroPulse AI.
-Analyze the submitted pasture/soil field quadrat photograph together with its measured RGB computer-vision indices (ExG, VARI, GLI, green canopy %, dry litter %, bare soil %, salinity crust %) and regional Uzbekistan context.
-Return ONLY valid JSON with these exact keys:
-{
-  "condition_grade": "Excellent" | "Good" | "Moderate" | "Degraded" | "Critical",
-  "estimated_biomass_kg_ha": integer (80..3200),
-  "recommended_sheep_per_ha_30d": number (0.0..18.0),
-  "detected_species": ["2 to 4 likely Uzbekistan rangeland plants or ground cover classes"],
-  "toxic_or_invasive_alert": "None detected" or brief warning string,
-  "soil_crust_diagnosis": "1 concise sentence on soil moisture/crust/salinity/erosion risk",
-  "grazing_verdict": "GRAZE_NOW" | "LIGHT_GRAZE_ONLY" | "REST_AND_RESEED",
-  "agronomist_summary": "2 to 3 crisp agronomic sentences referencing visual cover & RGB metrics",
-  "action_steps": ["3 concrete field steps for the herder or agronomist"]
-}"""
-
-
 def _sanitize_persona(text: str, *, strip: bool = True) -> str:
     """Guarantee no underlying model brand name leaks into user-facing AgroPulse AI prose."""
     cleaned = re.sub(
@@ -173,172 +153,6 @@ async def fetch_dust_storm_radar(lon: float, lat: float) -> dict:
                 for h in range(0, 72, 6)
             ],
         }
-
-
-def _fallback_vision_diagnosis(cv: dict, pasture: dict) -> dict:
-    green = float(cv.get("green_cover_pct", 35.0))
-    bare = float(cv.get("bare_soil_pct", 35.0))
-    saline = float(cv.get("salinity_crust_pct", 5.0))
-    exg = float(cv.get("exg_mean", 0.08))
-    biomass = int(max(110, min(2850, round(180 + green * 24.5 + max(0.0, exg) * 950))))
-    sheep_ha = round((biomass * 0.45) / (1.55 * 30.0), 1)
-    if green >= 52 and bare < 25:
-        grade, verdict = "Excellent", "GRAZE_NOW"
-    elif green >= 34 and bare < 45:
-        grade, verdict = "Good", "GRAZE_NOW"
-    elif green >= 18 and saline < 16:
-        grade, verdict = "Moderate", "LIGHT_GRAZE_ONLY"
-    else:
-        grade, verdict = "Degraded" if saline < 20 else "Critical", "REST_AND_RESEED"
-    return {
-        "condition_grade": grade,
-        "estimated_biomass_kg_ha": biomass,
-        "recommended_sheep_per_ha_30d": sheep_ha,
-        "detected_species": [s.strip() for s in pasture.get("dominant_flora", "Festuca, Artemisia, Kochia prostrata").split(",")][:3],
-        "toxic_or_invasive_alert": "Monitor for Peganum harmala (Isiriq) if bare ground exceeds 45%." if bare > 42 else "None detected",
-        "soil_crust_diagnosis": (
-            f"Surface shows {bare:.0f}% bare exposure and {saline:.0f}% pale salt/crust reflectance; "
-            + ("wind erosion and salt crust risk are elevated." if bare > 45 or saline > 12 else "canopy anchors topsoil effectively against erosion.")
-        ),
-        "grazing_verdict": verdict,
-        "agronomist_summary": (
-            f"AgroPulse AI spectral quadrat analysis measured {green:.1f}% active green canopy (ExG {exg:.3f}) "
-            f"and {bare:.1f}% exposed ground, corresponding to ~{biomass:,} kg DM/ha usable pasture standing crop. "
-            f"Under the 45% proper-use standard, this plot safely sustains ~{sheep_ha} sheep/ha for a 30-day grazing window."
-        ),
-        "action_steps": [
-            "Maintain 45% proper-use cap; move flocks once stubble reaches 5–7 cm height." if verdict == "GRAZE_NOW" else "Close plot to continuous grazing for 60–90 days to rebuild perennial root crowns.",
-            "Re-seed bare patches with native Izen (Kochia prostrata) & Black Saxaul strips before autumn rains." if bare > 40 else "Verify water trough distance (< 3.5 km) to avoid trail compaction.",
-            "Log follow-up quadrat photo in 14 days to verify canopy regrowth trend.",
-        ],
-    }
-
-
-def _assess_vision_quality(clean_b64: str, cv_metrics: dict) -> dict[str, Any]:
-    issues: list[str] = []
-    if not clean_b64:
-        issues.append("missing_image")
-    else:
-        try:
-            raw = base64.b64decode(clean_b64, validate=False)
-            if len(raw) < 1200:
-                issues.append("file_too_small_or_low_detail")
-        except Exception:
-            issues.append("invalid_base64")
-    luma = cv_metrics.get("mean_luma")
-    if isinstance(luma, (int, float)):
-        if luma < 28:
-            issues.append("underexposed_dark")
-        elif luma > 240:
-            issues.append("overexposed_glare")
-    blur_score = cv_metrics.get("blur_score")
-    if isinstance(blur_score, (int, float)) and blur_score < 0.08:
-        issues.append("motion_blur_risk")
-    return {
-        "ok": len(issues) == 0,
-        "issues": issues,
-        "retake_recommended": len(issues) > 0,
-    }
-
-
-async def analyze_vision_photo(
-    image_b64: str,
-    mime_type: str,
-    pasture_id: str,
-    cv_metrics: dict,
-    transport: httpx.AsyncBaseTransport | None = None,
-) -> dict:
-    import hashlib
-    from .gemini import GeminiClient, GeminiError
-
-    p = store.active.resolve_pasture(pasture_id)
-    clean_b64 = image_b64.split(",")[-1].strip()
-    quality_check = _assess_vision_quality(clean_b64, cv_metrics or {})
-    digest = hashlib.sha256(f"{p['id']}|{cfg.GEMINI_VISION_MODEL}|{clean_b64}".encode("utf-8")).hexdigest()
-    if clean_b64 and digest in _VISION_CACHE:
-        return {**_VISION_CACHE[digest], "cached": True}
-
-    power = await fetch_nasa_power_climatology(p["center"][0], p["center"][1])
-    plantnet = await open_science.identify_plantnet_species(clean_b64, mime_type or "image/jpeg")
-
-    if cfg.LLM_PROVIDER.strip().lower() == "mock":
-        diag = _fallback_vision_diagnosis(cv_metrics, p)
-        return {
-            "ok": True,
-            "is_test_double": True,
-            "pasture_id": p["id"],
-            "pasture_name": p["name"],
-            "province": p["province"],
-            "engine_label": "AgroPulse Vision Test Double",
-            "model_used": "mock",
-            "latency_ms": 1,
-            "cached": False,
-            "quality_check": quality_check,
-            "nasa_power": power,
-            "plantnet": plantnet,
-            "cv_metrics": cv_metrics,
-            "ai_diagnosis": diag,
-            "diagnosis": diag,
-        }
-
-    user_prompt = (
-        f"Pasture Region: {p['name']} ({p['province']}), Biome: {p['biome']}, Elevation: {p['elevation_m']}m, "
-        f"Soil: {p['soil_type']}, Typical Flora: {p['dominant_flora']}.\n"
-        f"NASA POWER Context: Annual precip {power['annual_precip_mm']} mm, Root-zone wetness {power['root_zone_wetness_0_1']}, "
-        f"Mean temp {power['mean_temp_c']} C.\n"
-        f"Measured RGB Pixel CV Indices (deterministic): {json.dumps(cv_metrics)}\n"
-        f"Image Quality Assessment: {json.dumps(quality_check)}\n"
-        "Inspect the uploaded pasture/soil photograph carefully and produce the JSON agronomic diagnosis."
-    )
-
-    client = GeminiClient(transport=transport)
-    if not clean_b64:
-        raise GeminiError("gemini_malformed_output", "A quadrat photograph (base64) is required for Vision AI analysis.", status=400)
-
-    res = await client.analyze_image(
-        prompt_text=user_prompt,
-        image_b64=clean_b64,
-        mime_type=mime_type or "image/jpeg",
-        system_instruction=AGROPULSE_VISION_SYSTEM,
-        model=cfg.GEMINI_VISION_MODEL,
-    )
-    parsed = _extract_json_block(res["text"])
-    if not parsed or "agronomist_summary" not in parsed:
-        raise GeminiError(
-            "gemini_malformed_output",
-            "Vision AI output could not be parsed as structured agronomic JSON.",
-            status=502,
-        )
-
-    parsed["agronomist_summary"] = _sanitize_persona(str(parsed.get("agronomist_summary", "")))
-    parsed["soil_crust_diagnosis"] = _sanitize_persona(str(parsed.get("soil_crust_diagnosis", "")))
-    parsed["toxic_or_invasive_alert"] = _sanitize_persona(str(parsed.get("toxic_or_invasive_alert", "None detected")))
-    for pn_match in plantnet.get("matches") or []:
-        if pn_match.get("toxic_watch") and parsed["toxic_or_invasive_alert"] == "None detected":
-            parsed["toxic_or_invasive_alert"] = str(pn_match.get("toxic_note") or pn_match.get("scientific_name"))
-            break
-    parsed["action_steps"] = [_sanitize_persona(str(s)) for s in (parsed.get("action_steps") or [])][:4]
-
-    result_obj = {
-        "ok": True,
-        "pasture_id": p["id"],
-        "pasture_name": p["name"],
-        "pasture_id_resolved": p["id"],
-        "province": p["province"],
-        "engine_label": "AgroPulse Vision AI",
-        "model_used": res["model"],
-        "latency_ms": res["latency_ms"],
-        "cached": False,
-        "quality_check": quality_check,
-        "nasa_power": power,
-        "plantnet": plantnet,
-        "cv_metrics": cv_metrics,
-        "ai_diagnosis": parsed,
-        "diagnosis": parsed,
-    }
-    if clean_b64:
-        _VISION_CACHE[digest] = result_obj
-    return result_obj
 
 
 def calculate_carbon_credits(

@@ -1,6 +1,6 @@
 """Autonomous AI Tour Planner for NURA (`POST /api/tour/plan`).
 
-Generates fresh, non-repetitive, ultra-concise 5-stop itineraries highlighting core
+Generates fresh, non-repetitive, ultra-concise full-site tours highlighting core
 AgroPulse Uzbekistan features and real verified DOM selectors across languages.
 """
 from __future__ import annotations
@@ -57,13 +57,6 @@ SITE_MODULES: dict[str, dict[str, Any]] = {
         "target_selector": '.field-hud-left, [data-testid="field-360-page"]',
         "secondary_selector": '[data-testid="btn-step-forward"], [data-testid="btn-engine-terrain3d"]',
         "action_types": ["step_360", "scroll_inspect"],
-    },
-    "/vision": {
-        "name": {"en": "Vision AI Diagnostics", "uz": "Vision AI tahlili", "ru": "Vision ИИ диагностика"},
-        "nav_testid": "nav-vision",
-        "target_selector": '[data-testid="vision-run-btn"], [data-testid="vision-visual-stage"]',
-        "secondary_selector": '[data-testid="vision-visual-stage"]',
-        "action_types": ["vision_scan", "scroll_inspect"],
     },
     "/hub": {
         "name": {"en": "Climate & Herd Hub", "uz": "Iqlim va Poda markazi", "ru": "Центр климата и стада"},
@@ -157,11 +150,6 @@ PROOF_TARGETS: dict[str, dict[str, str]] = {
         "route": "/compare",
         "target": '[data-testid="compare-cards"], [data-testid="compare-page"]',
         "secondary": '[data-testid="compare-cards"]',
-    },
-    "vision_stage": {
-        "route": "/vision",
-        "target": '[data-testid="vision-visual-stage"], [data-testid="vision-run-btn"]',
-        "secondary": '[data-testid="vision-doctor-page"]',
     },
     "field_hud": {
         "route": "/field",
@@ -478,9 +466,9 @@ def build_dynamic_fallback_plan(
     recent = list(recent_routes or [])
 
     itineraries: list[list[str]] = [
-        ["/", "/conditions", "/planner", "/compare", "/map", "/field", "/vision", "/hub", "/lab", "/sources", "/settings"],
-        ["/", "/map", "/conditions", "/planner", "/compare", "/vision", "/field", "/lab", "/hub", "/sources", "/settings"],
-        ["/", "/conditions", "/compare", "/planner", "/field", "/map", "/hub", "/vision", "/lab", "/sources", "/settings"],
+        ["/", "/conditions", "/planner", "/compare", "/map", "/field", "/hub", "/lab", "/sources", "/settings"],
+        ["/", "/map", "/conditions", "/planner", "/compare", "/field", "/lab", "/hub", "/sources", "/settings"],
+        ["/", "/conditions", "/compare", "/planner", "/field", "/map", "/hub", "/lab", "/sources", "/settings"],
     ]
     # Vary middle sequences while always starting warmly at '/' and ending with user controls '/sources' -> '/settings'
     candidates = [seq for seq in itineraries if seq != recent[: len(seq)]]
@@ -596,18 +584,6 @@ def build_dynamic_fallback_plan(
                     else "Режим 360° позволяет осмотреть пастбище изнутри с данными о флоре, влаге и воде."
                     if l == "ru"
                     else "Field 360 lets herders pan around real biome panoramas overlaid with forage and water markers."
-                ),
-            },
-        ],
-        "/vision": [
-            {
-                "title": "Vision AI o‘t diagnostikasi" if l == "uz" else "Vision ИИ сканер" if l == "ru" else "Vision AI Scanner",
-                "speech": (
-                    "Vision AI smartfon surati orqali yashil o‘t, quruq qoldiq va sho‘rlanish foizini soniyada aniqlaydi."
-                    if l == "uz"
-                    else "Vision ИИ по фото травы мгновенно считает долю зелёного покрова и рекомендуемую нагрузку."
-                    if l == "ru"
-                    else "Vision AI scans any pasture photo to measure green canopy vs bare soil and safe grazing density."
                 ),
             },
         ],
@@ -731,7 +707,7 @@ async def plan_dynamic_tour(
         return build_dynamic_fallback_plan(l, eff_seed, recent_routes)
 
     lang_name = "Uzbek (Latin script)" if l == "uz" else "Russian" if l == "ru" else "English"
-    full_routes = ["/", "/conditions", "/planner", "/compare", "/map", "/field", "/vision", "/hub", "/lab", "/sources", "/settings"]
+    full_routes = ["/", "/conditions", "/planner", "/compare", "/map", "/field", "/hub", "/lab", "/sources", "/settings"]
     modules_brief = "\n".join(
         f'- "{r}": {SITE_MODULES[r]["name"]["en"]} | actions={SITE_MODULES[r]["action_types"]}'
         for r in full_routes
@@ -742,7 +718,7 @@ async def plan_dynamic_tour(
 
     prompt = (
         f"You are NURA, an animated 3D flying robot tour guide on AgroPulse Uzbekistan.\n"
-        f"Compose a COMPLETE yet CRISP guided tour covering ALL 11 user-facing platform pages in {lang_name}.\n"
+        f"Compose a COMPLETE yet CRISP guided tour covering ALL 10 user-facing platform pages in {lang_name}.\n"
         f"Variation seed: {eff_seed}. Recent route order: [{avoid}]. Current page: {current_route}.\n"
         f"GROUND-TRUTH FACTS (NEVER INVERT THESE!):\n"
         f"- Total zones: {digest['count']}\n"
@@ -752,10 +728,10 @@ async def plan_dynamic_tour(
         f"- Elevations: max chimgan_bostanliq (2,180m), min aralkum_saxaul (62m)\n"
         f"- Dry-only water zones: aidar_arnasay, guzor_steppe, aralkum_saxaul\n"
         f"Sample valid pasture IDs: {pasture_ids}.\n\n"
-        f"ALL 11 CORE PLATFORM ROUTES (include ALL 11 distinctly, start on '/' and finish on '/settings' or '/sources'):\n{modules_brief}\n\n"
+        f"ALL 10 CORE PLATFORM ROUTES (include ALL 10 distinctly, start on '/' and finish on '/settings' or '/sources'):\n{modules_brief}\n\n"
         f"STRICT RULES:\n"
         f"1. Stop 0 on '/' MUST warmly greet the visitor as NURA and briefly introduce AgroPulse.\n"
-        f"2. Include 10 to 11 DISTINCT routes covering the WHOLE website briefly (from Overview to Conditions, Planner, Compare, 3D Map, Field 360, Vision AI, Climate Hub, 3D Soil Lab, Sources, and Settings).\n"
+        f"2. Include all 10 DISTINCT routes covering the WHOLE website briefly (from Overview to Conditions, Planner, Compare, 3D Map, Field 360, Climate Hub, 3D Soil Lab, Sources, and Settings).\n"
         f"3. Keep EVERY 'speech' ultra-crisp and factual: 12 to 22 words MAX! No fluff.\n"
         f"4. For '/settings', describe language/currency/3D/AI/offline/voices (Madina, Emma, Kore) WITHOUT technical vendor names.\n"
         f"5. Return STRICT JSON ONLY:\n"
@@ -791,7 +767,7 @@ async def plan_dynamic_tour(
                     clean_stop["speech"] = fallback_by_route[r]["speech"]
                 seen_routes.add(r)
                 sanitized.append(clean_stop)
-            if len(sanitized) >= 11:
+            if len(sanitized) >= 10:
                 break
 
         if len(sanitized) < 4:
@@ -1101,7 +1077,6 @@ SITE_FEATURE_CATALOG = """WEBSITE MODULES & EXACT SECTIONS:
 - /compare (Compare): Side-by-side cards comparing any 2 of 24 zones (NDVI, forage kg DM, area ha, elevation m, risk, water) + full sortable 24-zone national ranking table.
 - /map (3D Map): MapLibre 3D DEM terrain, paddock green polygons, water source pins & 3km buffer, herd corridor, NASA FIRMS fire layer drawer ('Layers'), clickable elevation/NDVI/water metric chips.
 - /field (Field 360): Real equirectangular 360° biome panorama + Neo-3D mode toggle + GeoGuessr quiz mode + tactical radar & audio briefing.
-- /vision (Vision AI): Upload quadrat grass photo -> green vegetation %, dry residue %, bare soil %, safe load & salinity check.
 - /hub (Climate & Herd Hub, 11 tabs): vf (Virtual Fence & THI/GDD heat stress), fire (NASA FIRMS hotspot broadcast), timemachine (multi-month Sentinel replay), offline (*777# USSD SMS simulator), roi (herd ROI), carbon (saxaul carbon revenue), insurance (IBLI drought insurance payouts), nutrition (ewe/lamb/cattle ration & methane), dust (degraded hectare restoration), alerts (2-way Telegram @chopon_alertbot broadcasts), data (CSV/GeoJSON upload).
 - /lab (3D Soil Lab): Interactive Three.js root-zone soil moisture horizons & spectral bands.
 - /sources (Sources & Upload): Data provenance catalog (Copernicus Sentinel-2, NASA FIRMS, Open-Meteo, AWS DEM) + inline CSV/GeoJSON uploader & dataset reset.
@@ -1241,7 +1216,6 @@ def build_visual_answer_fallback(
     )
     want_plan = (not want_migration) and _is_grazing_calc_question(q_low)
     want_cmp = len(pids) >= 2 or (want_high and want_low) or (want_best and want_worst) or any(k in q_low for k in ("taqqos", "compare", "сравн", "versus", " vs "))
-    want_vision = any(k in q_low for k in ("vision", "rasm", "foto", "photo", "camera", "сурат"))
     want_360 = any(k in q_low for k in ("360", "panoram", "maydon", "field", "geoguessr"))
     want_lab = any(k in q_low for k in ("tuproq", "soil", "landsat", "root", "почв", "spectr"))
     want_hub = any(k in q_low for k in ("777", "ussd", "sms", "carbon", "uglerod", "sug‘urta", "sug'urta", "insurance", "hub", "iqlim", "fencing", "ratsion", "chang", "dust", "telegram"))
@@ -1492,23 +1466,6 @@ def build_visual_answer_fallback(
                 else "В Центре климата объединены виртуальная изгородь, радар пожаров, USSD *777#, углеродный расчёт и страхование."
                 if l == "ru"
                 else "Climate & Herd Hub unifies virtual fencing, fire alerts, offline *777# USSD, carbon credits, and drought insurance."
-            ),
-        })
-    elif want_vision:
-        raw_steps.append({
-            "route": "/vision",
-            "proof_target": "vision_stage",
-            "pasture_id": pid,
-            "month_index": eff_month,
-            "action_type": "vision_scan",
-            "emotion": "pointing",
-            "title": "Vision AI",
-            "speech": (
-                "Mana Vision AI sahifasi: maydon rasmini yuklasangiz yashil qoplam va xavfsiz poda me’yorini darhol ko‘rsatadi."
-                if l == "uz"
-                else "Вот страница Vision ИИ: по фото травы система сразу оценивает покров и безопасную нагрузку."
-                if l == "ru"
-                else "Here is Vision AI: upload any grass quadrat photo to verify green canopy and safe herd capacity."
             ),
         })
     elif want_360:

@@ -249,20 +249,7 @@ def test_v5_innovation_endpoints_and_persona_sanitizer(client: TestClient, monke
     assert len(dust["restoration"]["seed_mix"]) == 4
     assert len(dust["restoration"]["recovery_curve"]) == 5
 
-    # 5. Vision Doctor requires configured Gemini key (returns 503 with CV metrics, never fabricated diagnosis)
-    monkeypatch.setattr(config.cfg, "GEMINI_API_KEY", "")
-    vis_resp = client.post("/api/vision/analyze", json={
-        "pasture_id": "zaamin_alpine",
-        "image_b64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
-        "cv_metrics": {"exg_mean": 0.24, "vari_mean": 0.16, "gli_mean": 0.19, "green_cover_pct": 64, "dry_litter_pct": 18, "bare_soil_pct": 16, "salinity_crust_pct": 2},
-    })
-    assert vis_resp.status_code == 503
-    vis = vis_resp.json()
-    assert vis["ok"] is False
-    assert vis["error"] == "gemini_not_configured"
-    assert vis["cv_metrics"]["green_cover_pct"] == 64
-
-    # 6. THI Heat Stress & 7-Day GDD Grass Regrowth Forecaster
+    # 5. THI Heat Stress & 7-Day GDD Grass Regrowth Forecaster
     thi = client.get("/api/innovation/thi-gdd/central_kyzylkum").json()
     assert thi["ok"] is True
     assert len(thi["hourly_thi"]) >= 6

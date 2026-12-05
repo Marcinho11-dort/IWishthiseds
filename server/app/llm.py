@@ -81,14 +81,6 @@ def _messages_to_interactions(messages: list[dict[str, Any]]) -> tuple[str | Non
             txt = str(msg.get("content") or "")
             if txt:
                 blocks.append({"type": "text", "text": txt})
-            img_b64 = msg.get("image_b64")
-            if img_b64:
-                clean = str(img_b64).split(",", 1)[1] if "," in str(img_b64) else str(img_b64)
-                blocks.append({
-                    "type": "image",
-                    "data": clean,
-                    "mime_type": str(msg.get("image_mime") or "image/jpeg"),
-                })
             turns.append({"type": "user_input", "content": blocks or [{"type": "text", "text": ""}]})
         elif role == "assistant":
             raw_steps = msg.get("raw_steps")

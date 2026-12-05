@@ -1,8 +1,7 @@
-"""Live 2-way Telegram Bot engine for @chopon_alertbot (UZ/RU/EN menus, GPS logging, Vision AI & Migration)."""
+"""Live 2-way Telegram Bot engine for @chopon_alertbot (UZ/RU/EN menus, GPS logging & Migration)."""
 from __future__ import annotations
 
 import asyncio
-import base64
 from datetime import datetime, timezone
 import json
 import os
@@ -268,17 +267,17 @@ async def _handle_command_or_text(
                 f"• 🌿 Istalgan O‘zbekiston yaylovi holati (NDVI, suv, tuproq)\n"
                 f"• 🧭 **Ko‘chish marshruti** — zaxira yaylov va yo‘l bo‘yi suv quduqlari\n"
                 f"• 📍 **Geolokatsiya yuboring** — dala kuzatuvi sayt Dala daftariga avtomatik yoziladi\n"
-                f"• 📸 **O‘t yoki tuproq rasmini yuboring** — Vision AI darhol baholab saqlaydi"
+                f"• 🌿 Yaylovlar holatini, suv manbalari va ko‘chish marshrutlarini tekshiring"
             ),
             "ru": (
                 f"👋 *Здравствуйте! Бот AgroPulse Uzbekistan подключён!*\n\n"
                 f"✅ Ваш Chat ID: `{chat_id}`\n"
-                f"Отправляйте текст, *геолокацию* (запись в полевой журнал) или *фото травы* для Vision AI анализа."
+                f"Отправляйте текст или *геолокацию* — наблюдение сохранится в полевой журнал."
             ),
             "en": (
                 f"👋 *Welcome to AgroPulse Uzbekistan @chopon_alertbot!*\n\n"
                 f"✅ Chat ID: `{chat_id}`\n"
-                f"Send any question, share *Location* (logs directly to Field Notebook), or send a *grass photo* for Vision AI."
+                f"Ask a question or share your *Location* to add an observation to the Field Notebook."
             ),
         }[lang]
         await _send_msg(client, chat_id, welcome, lang=lang)
@@ -383,56 +382,6 @@ async def _handle_location(client: httpx.AsyncClient, chat_id: str, loc: dict[st
     await _send_msg(client, chat_id, prefix + rep, lang=lang)
 
 
-async def _handle_photo(client: httpx.AsyncClient, chat_id: str, photos: list[dict]):
-    token = cfg.TELEGRAM_BOT_TOKEN
-    if not token or not photos:
-        return
-    lang = get_subscriber_lang(chat_id)
-    await _send_msg(client, chat_id, "🔬 *AgroPulse Vision AI* rasmingizni tahlil qilmoqda...", with_kb=False, lang=lang)
-    try:
-        best = photos[-1]
-        gf = await client.get(f"https://api.telegram.org/bot{token}/getFile", params={"file_id": best["file_id"]})
-        fpath = (gf.json().get("result") or {}).get("file_path")
-        if not fpath:
-            return
-        img_resp = await client.get(f"https://api.telegram.org/file/bot{token}/{fpath}")
-        img_resp.raise_for_status()
-        b64 = base64.b64encode(img_resp.content).decode("ascii")
-        cv_est = {
-            "exg_mean": 0.14,
-            "vari_mean": 0.08,
-            "gli_mean": 0.11,
-            "green_cover_pct": 42.0,
-            "dry_litter_pct": 28.0,
-            "bare_soil_pct": 26.0,
-            "salinity_crust_pct": 4.0,
-        }
-        res = await innovation.analyze_vision_photo(b64, "image/jpeg", "zaamin_alpine", cv_est)
-        d = res["diagnosis"]
-        visits_db.add_visit({
-            "dataset_version": store.active.version,
-            "pasture_id": "zaamin_alpine",
-            "pasture_name": store.active.resolve_pasture("zaamin_alpine")["name"],
-            "visit_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-            "water_status": "unknown",
-            "note": f"Telegram Vision ({d['condition_grade']}): {d['estimated_biomass_kg_ha']} kg/ha — {d['grazing_verdict']}",
-            "photo_b64": f"data:image/jpeg;base64,{b64}" if len(b64) < 350_000 else "",
-            "source": "telegram",
-            "author": chat_id,
-        })
-        msg = (
-            f"📸 *AgroPulse Vision AI Diagnostika (Dala daftariga yozildi)*\n"
-            f"• Holat: *{d['condition_grade']}* | Hukm: *{d['grazing_verdict']}*\n"
-            f"• Biomassa: *{d['estimated_biomass_kg_ha']:,} kg DM/ga* | Sig‘im: *{d['recommended_sheep_per_ha_30d']} qo‘y/ga*\n"
-            f"• O‘simliklar: _{', '.join(d.get('detected_species', []))}_\n"
-            f"• Tuproq: {d['soil_crust_diagnosis']}\n\n"
-            f"{d['agronomist_summary']}"
-        )
-        await _send_msg(client, chat_id, msg, lang=lang)
-    except Exception:
-        await _send_msg(client, chat_id, "⚠️ Rasmni qayta ishlashda vaqtinchalik xatolik yuz berdi.", lang=lang)
-
-
 async def _poll_loop():
     token = cfg.TELEGRAM_BOT_TOKEN
     if not token:
@@ -495,8 +444,6 @@ async def _poll_loop():
                     sender = str((msg.get("chat") or {}).get("username") or (msg.get("chat") or {}).get("first_name") or cid)
                     if msg.get("location"):
                         await _handle_location(client, cid, msg["location"], sender)
-                    elif msg.get("photo"):
-                        await _handle_photo(client, cid, msg["photo"])
                     elif msg.get("text"):
                         await _handle_command_or_text(client, cid, msg["text"])
             except asyncio.CancelledError:

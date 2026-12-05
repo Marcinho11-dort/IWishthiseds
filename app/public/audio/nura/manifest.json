@@ -30,15 +30,6 @@
     {
       "engine": "edge",
       "lang": "en",
-      "beat": "full_vision_hub",
-      "bytes": 57888,
-      "provider": "edge",
-      "model": "cached",
-      "voice": "en"
-    },
-    {
-      "engine": "edge",
-      "lang": "en",
       "beat": "jury_conditions_drop",
       "bytes": 60768,
       "provider": "edge",
@@ -104,15 +95,6 @@
       "lang": "ru",
       "beat": "full_map_3d",
       "bytes": 51264,
-      "provider": "edge",
-      "model": "cached",
-      "voice": "ru"
-    },
-    {
-      "engine": "edge",
-      "lang": "ru",
-      "beat": "full_vision_hub",
-      "bytes": 59616,
       "provider": "edge",
       "model": "cached",
       "voice": "ru"
@@ -192,15 +174,6 @@
     {
       "engine": "edge",
       "lang": "uz",
-      "beat": "full_vision_hub",
-      "bytes": 59904,
-      "provider": "edge",
-      "model": "cached",
-      "voice": "uz"
-    },
-    {
-      "engine": "edge",
-      "lang": "uz",
       "beat": "jury_conditions_drop",
       "bytes": 56880,
       "provider": "edge",
@@ -266,15 +239,6 @@
       "lang": "en",
       "beat": "full_map_3d",
       "bytes": 198529,
-      "provider": "fish",
-      "model": "cached",
-      "voice": "en"
-    },
-    {
-      "engine": "fish",
-      "lang": "en",
-      "beat": "full_vision_hub",
-      "bytes": 168854,
       "provider": "fish",
       "model": "cached",
       "voice": "en"
@@ -354,15 +318,6 @@
     {
       "engine": "fish",
       "lang": "ru",
-      "beat": "full_vision_hub",
-      "bytes": 158405,
-      "provider": "fish",
-      "model": "cached",
-      "voice": "ru"
-    },
-    {
-      "engine": "fish",
-      "lang": "ru",
       "beat": "jury_conditions_drop",
       "bytes": 187662,
       "provider": "fish",
@@ -428,15 +383,6 @@
       "lang": "uz",
       "beat": "full_map_3d",
       "bytes": 171362,
-      "provider": "fish",
-      "model": "cached",
-      "voice": "uz"
-    },
-    {
-      "engine": "fish",
-      "lang": "uz",
-      "beat": "full_vision_hub",
-      "bytes": 180975,
       "provider": "fish",
       "model": "cached",
       "voice": "uz"

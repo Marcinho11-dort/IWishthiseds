@@ -1,8 +1,5 @@
 # AgroPulse V5 Beyond-Maps Innovation Suite
 
-## Pasture Vision Doctor (/vision)
-Farmers and agronomists can photograph or upload a 1m x 1m top-down pasture quadrat directly from a smartphone without needing satellites. AgroPulse computes real-time pixel RGB vegetation indices: Excess Green (ExG = 2G - R - B), Visible Atmospherically Resistant Index (VARI = (G - R) / (G + R - B)), Green Leaf Index (GLI), green canopy %, dry litter %, bare soil %, and salinity crust %, generating a side-by-side False-Color Spectral Segmentation Heatmap. AgroPulse AI multimodal vision combines the photograph with NASA POWER climatology to diagnose biomass (kg DM/ha), safe sheep/ha capacity, flora species, toxic weed alerts (such as Peganum harmala), and grazing readiness.
-
 ## Verra VM0032 Carbon Credits & Regenerative Finance (/hub?tab=carbon)
 Under Verra VM0032 sustainable grassland methodology, Central Asian steppes shifted from continuous overgrazing to 4-paddock rotational grazing or Saxaul/Izen silvopasture sequester ~0.78 to 2.8 tCO2e/ha/yr. AgroPulse deducts a conservative 15% non-permanence buffer pool and 8% MRV audit cost, projects 10-year Soil Organic Carbon (SOC%) growth, computes Verified Carbon Units (VCU), and splits net carbon revenue between herder cooperatives (72%) and shared pasture water-well funds (28%).
 

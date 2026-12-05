@@ -1,0 +1,12 @@
+# Isolated environment for the Challenge 1 flood analysis pipeline.
+# The FastAPI runtime does not need these packages; it only reads the generated
+# CSV/GeoJSON/PNG/GPKG outputs.
+geopandas>=1.0
+numpy>=2.0
+pandas>=2.2
+pillow>=11.0
+pyogrio>=0.10
+pyproj>=3.6
+rasterio>=1.4
+scipy>=1.14
+shapely>=2.0

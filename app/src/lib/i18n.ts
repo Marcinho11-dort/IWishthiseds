@@ -13,7 +13,6 @@ export const AI_STARTER_PROMPTS: Record<Lang, readonly string[]> = {
     'Check live NASA FIRMS wildfire risk & THI heat stress in Kyzylkum',
     'Estimate Verra VM0032 carbon credits for 2,000 ha in Zaamin',
     'Compare Zaamin Sub-Alpine vs Bukhara Karakul in a table',
-    'Open Pasture Vision Doctor',
     'Open Field 360° panorama in Nuratau',
   ],
   uz: [
@@ -21,7 +20,6 @@ export const AI_STARTER_PROMPTS: Record<Lang, readonly string[]> = {
     'Qizilqumda jonli NASA FIRMS yong‘in va issiqlik (THI) xavfini tekshir',
     'Zomin uchun 2,000 ga Verra VM0032 uglerod kreditini hisobla',
     'Zomin va Buxoro Qorako‘l yaylovlarini jadvalda taqqosla',
-    'Pasture Vision Doctor sahifasini och',
     'Nurota 360° fotopanoramasiga kir',
   ],
   ru: [
@@ -29,7 +27,6 @@ export const AI_STARTER_PROMPTS: Record<Lang, readonly string[]> = {
     'Проверь радар пожаров NASA FIRMS и тепловой стресс THI в Кызылкуме',
     'Рассчитай углеродные кредиты Verra VM0032 на 2000 га в Заамине',
     'Сравни Заамин и Бухарский Каракуль в виде таблицы',
-    'Открой Pasture Vision Doctor',
     'Открой 360° панораму Нуратау',
   ],
   kaa: [
@@ -37,7 +34,6 @@ export const AI_STARTER_PROMPTS: Record<Lang, readonly string[]> = {
     'Qızılqumda NASA FIRMS órt qáwpin hám ıssılıq stresin tekser',
     'Zamın ushın 2 000 gektarǵa karbon kreditlerin esapla',
     'Zamın menen Buxara Qaraqólin salıstır',
-    'Pasture Vision Doctor betin ash',
     'Núratawda 360° panorama ash',
   ],
 }

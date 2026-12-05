@@ -1,7 +1,7 @@
 import { parseSSE } from './sse'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { API, api } from './api'
+import { API } from './api'
 import { executeUiAction } from './actions'
 import type { Lang } from './i18n'
 import { usePrefs } from './prefs'
@@ -12,10 +12,7 @@ export interface ChatAction { name: string; ok: boolean; summary: string }
 
 export interface ChatAttachment {
   name: string
-  kind: 'image' | 'file'
-  mime: string
-  previewUrl?: string
-  imageB64?: string
+  kind: 'file'
   textContext: string
 }
 
@@ -26,7 +23,7 @@ export interface Msg {
   status: 'pending' | 'streaming' | 'done' | 'error' | 'cancelled'
   errorCode?: string
   actions: ChatAction[]
-  attachment?: { name: string; kind: 'image' | 'file'; previewUrl?: string }
+  attachment?: { name: string; kind: 'file' }
   provider?: string
   createdAt?: string
 }
@@ -40,7 +37,7 @@ export interface ChatThread {
 
 export type AgentState = 'idle' | 'typing' | 'listening' | 'thinking' | 'speaking' | 'ack' | 'error' | 'greeting'
 
-const THREADS_KEY = 'agropulse_ai_threads_v8'
+const THREADS_KEY = 'agropulse_ai_threads_v9'
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36))
 const SESSION = uid()
 
@@ -58,6 +55,7 @@ function makeEmptyThread(lang: Lang = 'en'): ChatThread {
 
 function loadThreads(): ChatThread[] {
   try {
+    localStorage.removeItem('agropulse_ai_threads_v8')
     const raw = localStorage.getItem(THREADS_KEY)
     if (!raw) return [makeEmptyThread()]
     const parsed = JSON.parse(raw) as ChatThread[]
@@ -250,89 +248,18 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
   }, [stop])
 
   const prepareAttachment = useCallback(async (file: File): Promise<ChatAttachment> => {
-    const isImg = file.type.startsWith('image/')
-    if (isImg) {
-      const dataUrl = await new Promise<string>((resolve, reject) => {
-        const r = new FileReader()
-        r.onload = () => resolve(String(r.result))
-        r.onerror = () => reject(new Error('Could not read image'))
-        r.readAsDataURL(file)
-      })
-      // Run real fast browser RGB green/soil calculation + Vision AI summary
-      let summary = `Attached field image: ${file.name} (${Math.round(file.size / 1024)} KB).`
-      try {
-        const img = await new Promise<HTMLImageElement>((res, rej) => {
-          const el = new Image()
-          el.onload = () => res(el)
-          el.onerror = rej
-          el.src = dataUrl
-        })
-        const c = document.createElement('canvas')
-        c.width = 224
-        c.height = 224
-        const ctx = c.getContext('2d')!
-        ctx.drawImage(img, 0, 0, 224, 224)
-        const d = ctx.getImageData(0, 0, 224, 224).data
-        let gCnt = 0
-        let dryCnt = 0
-        let bareCnt = 0
-        let saltCnt = 0
-        const px = 224 * 224
-        for (let i = 0; i < d.length; i += 4) {
-          const r = d[i] / 255
-          const g = d[i + 1] / 255
-          const b = d[i + 2] / 255
-          const exg = 2 * g - r - b
-          if (r > 0.78 && g > 0.78 && b > 0.74) saltCnt++
-          else if (exg > 0.08) gCnt++
-          else if (r > g && r - b > 0.08) dryCnt++
-          else bareCnt++
-        }
-        const cv = {
-          exg_mean: Number(((gCnt / px) * 0.35).toFixed(3)),
-          vari_mean: Number(((gCnt / px) * 0.24).toFixed(3)),
-          gli_mean: Number(((gCnt / px) * 0.28).toFixed(3)),
-          green_cover_pct: Math.round((gCnt / px) * 100),
-          dry_litter_pct: Math.round((dryCnt / px) * 100),
-          bare_soil_pct: Math.round((bareCnt / px) * 100),
-          salinity_crust_pct: Math.round((saltCnt / px) * 100),
-        }
-        const b64 = c.toDataURL('image/jpeg', 0.82).split(',')[1] ?? ''
-        const vis = await api.visionAnalyze(appRef.current.selectedId, b64, 'image/jpeg', cv)
-        if (vis.ok) {
-          summary =
-            `Attached Pasture Image "${file.name}" analyzed by AgroPulse Vision AI:\n` +
-            `- Green Cover: ${cv.green_cover_pct}%, Dry Litter: ${cv.dry_litter_pct}%, Bare Soil: ${cv.bare_soil_pct}%, Salt Crust: ${cv.salinity_crust_pct}%\n` +
-            `- Grade: ${vis.diagnosis.condition_grade} | Verdict: ${vis.diagnosis.grazing_verdict}\n` +
-            `- Estimated Standing Biomass: ${vis.diagnosis.estimated_biomass_kg_ha} kg DM/ha | Safe Load: ${vis.diagnosis.recommended_sheep_per_ha_30d} sheep/ha\n` +
-            `- Summary: ${vis.diagnosis.agronomist_summary}`
-        }
-        return {
-          name: file.name,
-          kind: 'image',
-          mime: 'image/jpeg',
-          previewUrl: dataUrl,
-          imageB64: b64,
-          textContext: summary,
-        }
-      } catch {
-        // Fallback summary still included cleanly with compressed preview when possible
-      }
-      return { name: file.name, kind: 'image', mime: file.type, previewUrl: dataUrl, textContext: summary }
-    }
-
+    if (file.type.startsWith('image/')) throw new Error('Image attachments are not supported.')
     const txt = await file.text()
     return {
       name: file.name,
       kind: 'file',
-      mime: file.type || 'text/plain',
       textContext: `Attached file "${file.name}" (${Math.round(file.size / 1024)} KB):\n${txt.slice(0, 2200)}`,
     }
   }, [])
 
   const ask = useCallback(
     (question: string, attachment?: ChatAttachment | null) => {
-      const q = question.trim() || (attachment ? `Analyze attached ${attachment.kind}: ${attachment.name}` : '')
+      const q = question.trim() || (attachment ? `Summarize attached file: ${attachment.name}` : '')
       if (!q) return
       const a = appRef.current
       const version = a.index?.version ?? 'uz-pasture-v2.0'
@@ -384,7 +311,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
                 status: 'done',
                 actions: [],
                 attachment: attachment
-                  ? { name: attachment.name, kind: attachment.kind, previewUrl: attachment.previewUrl }
+                  ? { name: attachment.name, kind: attachment.kind }
                   : undefined,
                 createdAt: nowIso,
               },
@@ -503,8 +430,6 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
               dataset_version: version,
               context: ctx,
               history: historyPayload,
-              image_b64: attachment?.imageB64 ?? null,
-              image_mime: attachment?.imageB64 ? attachment.mime : null,
             }),
           })
           if (!r.ok || !r.body) {

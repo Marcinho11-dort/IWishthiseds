@@ -26,7 +26,6 @@ const MapPage = lazy(() => import('./pages/MapPage').then((m) => ({ default: m.M
 const PlannerPage = lazy(() => import('./pages/PlannerPage').then((m) => ({ default: m.PlannerPage })))
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })))
 const SourcesPage = lazy(() => import('./pages/SourcesPage').then((m) => ({ default: m.SourcesPage })))
-const VisionDoctorPage = lazy(() => import('./pages/VisionDoctorPage').then((m) => ({ default: m.VisionDoctorPage })))
 
 function AgroPulseShell() {
   const { index, loading, refreshAll } = useApp()
@@ -113,7 +112,6 @@ function AgroPulseShell() {
             <Route path="/map" element={<MapPage />} />
             <Route path="/conditions" element={<ConditionsPage />} />
             <Route path="/lab" element={<Lab3DPage />} />
-            <Route path="/vision" element={<VisionDoctorPage />} />
             <Route path="/hub" element={<InnovationHubPage />} />
             <Route path="/field" element={<Field360Page />} />
             <Route path="/settings" element={<SettingsPage />} />

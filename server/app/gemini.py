@@ -11,7 +11,7 @@ import httpx
 
 from .config import cfg
 
-CAPABILITIES = ("chat", "vision", "stt", "tts", "telegram")
+CAPABILITIES = ("chat", "stt", "tts", "telegram")
 
 _TTS_VOICE_MAP = {
     "uz": "Kore",
@@ -63,8 +63,6 @@ class CapabilityHealthRegistry:
         self._state: dict[str, dict[str, Any]] = {cap: {} for cap in CAPABILITIES}
 
     def _model_for(self, cap: str) -> str:
-        if cap == "vision":
-            return cfg.GEMINI_VISION_MODEL
         if cap == "stt":
             return cfg.GEMINI_STT_MODEL
         if cap == "tts":
@@ -480,38 +478,6 @@ class GeminiClient:
 
         health_registry.record_ok(capability, model, ms)
         yield {"type": "done", "steps": ordered_steps, "usage": usage, "latency_ms": ms}
-
-    async def analyze_image(
-        self,
-        *,
-        prompt_text: str,
-        image_b64: str,
-        mime_type: str = "image/jpeg",
-        system_instruction: str | None = None,
-        model: str | None = None,
-    ) -> dict[str, Any]:
-        target_model = model or cfg.GEMINI_VISION_MODEL
-        clean_b64 = image_b64.split(",", 1)[1] if "," in image_b64 else image_b64
-        input_turns = [{
-            "type": "user_input",
-            "content": [
-                {"type": "text", "text": prompt_text},
-                {"type": "image", "data": clean_b64, "mime_type": mime_type or "image/jpeg"},
-            ],
-        }]
-        res = await self.create_interaction(
-            model=target_model,
-            input_turns=input_turns,
-            system_instruction=system_instruction,
-            capability="vision",
-            api_version="v1",
-        )
-        txt = extract_text_from_steps(res["steps"])
-        if not txt:
-            err = GeminiError("gemini_malformed_output", "Gemini Vision returned empty text output.", status=502)
-            health_registry.record_error("vision", target_model, err.code, err.message, latency_ms=res["latency_ms"])
-            raise err
-        return {**res, "text": txt, "model": target_model}
 
     async def transcribe_audio(
         self,

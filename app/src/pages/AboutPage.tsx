@@ -34,7 +34,7 @@ export function AboutPage() {
 
           <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.6, marginTop: 10 }}>
             <CheckCircle2 size={14} color="#34d399" style={{ display: 'inline', verticalAlign: 'middle', marginRight: 6 }} />
-            AgroPulse AI (Chat · Vision · STT · TTS) · NASA FIRMS NOAA-20 VIIRS ({health?.firms_configured ? 'LIVE' : 'READY'}) · AWS Terrarium 3D DEM · NASA GIBS · Open-Meteo · 2-Way <code>@{health?.telegram_bot ?? 'chopon_alertbot'}</code>.
+            AgroPulse AI (Chat · STT · TTS) · NASA FIRMS NOAA-20 VIIRS ({health?.firms_configured ? 'LIVE' : 'READY'}) · AWS Terrarium 3D DEM · NASA GIBS · Open-Meteo · 2-Way <code>@{health?.telegram_bot ?? 'chopon_alertbot'}</code>.
           </div>
         </section>
 
@@ -66,7 +66,6 @@ export function AboutPage() {
               <div>• <strong>/conditions</strong> &amp; <strong>/planner</strong> — {t('conditions.title')} &amp; {t('nav.planner')}</div>
               <div>• <strong>/map</strong> — {t('nav.map')} {t('about.n.map')}</div>
               <div>• <strong>/field</strong> — {t('nav.field')} + {t('about.n.field')}</div>
-              <div>• <strong>/vision</strong> — {t('nav.vision')} {t('about.n.vision')}</div>
               <div>• <strong>/hub</strong> — {t('nav.hub')} {t('about.n.hub')}</div>
               <div>• <strong>/lab</strong> — {t('nav.lab')} {t('about.n.lab')}</div>
               <div>• <strong>/sources</strong> &amp; <strong>/settings</strong> — {t('nav.sources')} &amp; {t('nav.settings')}</div>

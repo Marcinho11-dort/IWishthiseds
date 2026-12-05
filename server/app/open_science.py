@@ -1,16 +1,13 @@
 """100% Free Scientific & Open-Data API Connectors for AgroPulse Uzbekistan.
 
-All connectors in this module use strictly zero-cost, open-access public endpoints
-(plus optional free, no-credit-card Pl@ntNet API key at 500 req/day):
+All connectors in this module use strictly zero-cost, open-access public endpoints:
   1. Central Bank of Uzbekistan (cbu.uz) — Live official UZS/USD/EUR/RUB FX rates
   2. ISRIC SoilGrids v2.0 (rest.isric.org) — 250m global measured soil pH, SOC, N, texture
   3. Open-Meteo / Copernicus GloFAS Flood API — 5km basin river discharge & drought/flood anomaly
   4. GBIF Biodiversity API (api.gbif.org) — Geotagged field plant occurrences & toxic-flora watch
-  5. Pl@ntNet Identify API (my-api.plantnet.org, optional free key) — Botanical species ID
 """
 from __future__ import annotations
 
-import base64
 import json
 import time
 from datetime import datetime, timezone
@@ -28,7 +25,6 @@ CBU_FX_URL = "https://cbu.uz/uz/arkhiv-kursov-valyut/json/"
 SOILGRIDS_URL = "https://rest.isric.org/soilgrids/v2.0/properties/query"
 GLOFAS_FLOOD_URL = "https://flood-api.open-meteo.com/v1/flood"
 GBIF_SEARCH_URL = "https://api.gbif.org/v1/occurrence/search"
-PLANTNET_IDENTIFY_URL = "https://my-api.plantnet.org/v2/identify/all"
 
 FX_TTL_S = 21600      # 6 hours
 FLOOD_TTL_S = 21600   # 6 hours
@@ -487,100 +483,6 @@ async def fetch_gbif_flora(
     return out
 
 
-async def identify_plantnet_species(
-    image_b64: str,
-    mime_type: str = "image/jpeg",
-    *,
-    client: httpx.AsyncClient | None = None,
-) -> dict[str, Any]:
-    """Optional free Pl@ntNet botanical species identification (500 req/day free, no credit card)."""
-    api_key = (cfg.PLANTNET_API_KEY or "").strip()
-    if not api_key:
-        return {
-            "configured": False,
-            "used": False,
-            "provider": "Pl@ntNet Free API (500 req/day)",
-            "matches": [],
-            "reason": "optional_key_not_set",
-        }
-
-    clean_b64 = (image_b64 or "").strip()
-    if clean_b64.startswith("data:") and "," in clean_b64:
-        clean_b64 = clean_b64.split(",", 1)[1]
-    if len(clean_b64) < 64:
-        return {
-            "configured": True,
-            "used": False,
-            "provider": "Pl@ntNet Free API (500 req/day)",
-            "matches": [],
-            "reason": "image_too_small",
-        }
-
-    try:
-        img_bytes = base64.b64decode(clean_b64, validate=False)
-    except Exception:
-        return {
-            "configured": True,
-            "used": False,
-            "provider": "Pl@ntNet Free API (500 req/day)",
-            "matches": [],
-            "reason": "invalid_base64",
-        }
-
-    ext = "png" if "png" in (mime_type or "").lower() else "jpg"
-    own = client is None
-    hc = client or httpx.AsyncClient(timeout=12.0)
-    try:
-        r = await hc.post(
-            PLANTNET_IDENTIFY_URL,
-            params={"api-key": api_key, "lang": "en", "nb-results": 4},
-            files=[("images", (f"quadrat.{ext}", img_bytes, mime_type or "image/jpeg"))],
-            data={"organs": "auto"},
-        )
-        if r.status_code == 200:
-            data = r.json()
-            matches: list[dict[str, Any]] = []
-            for row in (data.get("results") or [])[:4]:
-                sp = row.get("species") or {}
-                sci = str(sp.get("scientificNameWithoutAuthor") or sp.get("scientificName") or "").strip()
-                if not sci:
-                    continue
-                toxic_note = _is_toxic_watch(sci)
-                matches.append({
-                    "scientific_name": sci,
-                    "common_names": list(sp.get("commonNames") or [])[:3],
-                    "family": str(((sp.get("family") or {}).get("scientificNameWithoutAuthor")) or ""),
-                    "score_pct": round(float(row.get("score") or 0.0) * 100.0, 1),
-                    "toxic_watch": bool(toxic_note),
-                    "toxic_note": toxic_note or "",
-                })
-            return {
-                "configured": True,
-                "used": True,
-                "provider": "Pl@ntNet Free API (500 req/day)",
-                "remaining_quota": data.get("remainingIdentificationRequests"),
-                "matches": matches,
-            }
-        return {
-            "configured": True,
-            "used": False,
-            "provider": "Pl@ntNet Free API (500 req/day)",
-            "matches": [],
-            "reason": f"http_{r.status_code}",
-        }
-    except Exception:
-        return {
-            "configured": True,
-            "used": False,
-            "provider": "Pl@ntNet Free API (500 req/day)",
-            "matches": [],
-            "reason": "request_failed",
-        }
-    finally:
-        if own:
-            await hc.aclose()
-
-
 def get_free_apis_catalog() -> dict[str, Any]:
     """Return inventory of 100% FREE APIs powering AgroPulse Uzbekistan (zero paid services)."""
     zero_key_apis = [
@@ -614,7 +516,7 @@ def get_free_apis_catalog() -> dict[str, Any]:
             "cost": "100% Free (No key)",
             "limit": "Unlimited public research API",
             "active": True,
-            "used_in": "Carbon VCU, Vision AI, Agro-Physics",
+            "used_in": "Carbon VCU, Agro-Physics",
         },
         {
             "id": "isric_soilgrids",
@@ -659,7 +561,6 @@ def get_free_apis_catalog() -> dict[str, Any]:
     ]
 
     cdse_ok = bool(cfg.COPERNICUS_CLIENT_ID and cfg.COPERNICUS_CLIENT_SECRET)
-    plantnet_ok = bool(cfg.PLANTNET_API_KEY)
     firms_ok = bool(cfg.NASA_FIRMS_MAP_KEY)
     gemini_ok = bool(cfg.GEMINI_API_KEY)
 
@@ -674,15 +575,6 @@ def get_free_apis_catalog() -> dict[str, Any]:
             "signup_url": "https://dataspace.copernicus.eu/",
         },
         {
-            "id": "plantnet",
-            "name": "Pl@ntNet Botanical Identify API",
-            "cost": "100% Free tier (No credit card)",
-            "quota": "500 identifications / day free",
-            "env_keys": ["PLANTNET_API_KEY"],
-            "configured": plantnet_ok,
-            "signup_url": "https://my.plantnet.org/",
-        },
-        {
             "id": "nasa_firms",
             "name": "NASA FIRMS VIIRS Wildfire Hotspots",
             "cost": "100% Free (Email MAP_KEY)",
@@ -695,7 +587,7 @@ def get_free_apis_catalog() -> dict[str, Any]:
             "id": "gemini_free",
             "name": "Google Gemini AI Studio Free Tier",
             "cost": "100% Free Tier (No billing required)",
-            "quota": "Free RPM/TPM tier for Chat, Vision, STT, TTS",
+            "quota": "Free RPM/TPM tier for Chat, STT, TTS",
             "env_keys": ["GEMINI_API_KEY"],
             "configured": gemini_ok,
             "signup_url": "https://aistudio.google.com/apikey",

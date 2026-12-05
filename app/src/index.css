@@ -1684,3 +1684,367 @@ input[type="range"].ag-slider:focus-visible {
 }
 
 .nura-avatar:has(canvas) .nura-avatar-fallback { display: none; }
+
+/* Sardoba flood results panel, rendered inside the existing map screen. */
+.flood-drawer {
+  position: fixed;
+  z-index: 30;
+  top: 72px;
+  bottom: 14px;
+  left: calc(var(--sidebar-w, 0px) + 12px);
+  display: flex;
+  flex-direction: column;
+  width: min(390px, calc(100vw - var(--sidebar-w, 0px) - 28px));
+  overflow: hidden;
+  color: var(--text-primary);
+}
+
+.flood-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 15px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.flood-kicker,
+.flood-head h2,
+.flood-dates {
+  margin: 0;
+}
+
+.flood-kicker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #67e8f9;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.flood-head h2 {
+  margin-top: 8px;
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+}
+
+.flood-dates,
+.flood-hint,
+.flood-note,
+.flood-attribution {
+  color: var(--text-muted);
+  font-size: 0.67rem;
+  line-height: 1.5;
+}
+
+.flood-dates {
+  margin-top: 5px;
+}
+
+.flood-icon-btn {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+}
+
+.flood-scroll {
+  overflow: auto;
+  padding: 12px;
+}
+
+.flood-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.flood-metric {
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.flood-metric-label,
+.flood-metric-value {
+  display: block;
+}
+
+.flood-metric-label {
+  color: var(--text-secondary);
+  font-size: 0.65rem;
+}
+
+.flood-metric-value {
+  margin-top: 5px;
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.flood-metric-value em {
+  margin-left: 4px;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.65rem;
+  font-style: normal;
+}
+
+.flood-section {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.flood-section h3,
+.flood-collapse,
+.flood-collapse > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.flood-section h3 {
+  margin: 0 0 9px;
+  font-size: 0.77rem;
+}
+
+.flood-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.flood-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--text-secondary);
+  font-size: 0.64rem;
+  cursor: pointer;
+}
+
+.flood-chip.is-on {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.flood-dot {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.flood-hint {
+  margin: 8px 0 0;
+}
+
+.flood-downloads {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.flood-downloads a {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 6px 7px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 7px;
+  color: var(--text-secondary);
+  font-size: 0.62rem;
+  overflow-wrap: anywhere;
+}
+
+.flood-downloads a:hover {
+  border-color: rgba(34, 211, 238, 0.45);
+  color: var(--text-primary);
+}
+
+.flood-collapse {
+  justify-content: space-between;
+  width: 100%;
+  padding: 3px 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 0.72rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.flood-method {
+  margin: 10px 0 0;
+}
+
+.flood-method > div {
+  display: grid;
+  grid-template-columns: minmax(105px, 0.8fr) 1.2fr;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.66rem;
+}
+
+.flood-method dt {
+  color: var(--text-muted);
+  text-transform: capitalize;
+}
+
+.flood-method dd {
+  margin: 0;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.flood-validation,
+.flood-limits,
+.flood-priority {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flood-validation li {
+  display: grid;
+  grid-template-columns: 9px 1fr auto;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-secondary);
+  font-size: 0.66rem;
+}
+
+.flood-validation strong {
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+}
+
+.flood-priority {
+  max-height: 210px;
+  overflow: auto;
+}
+
+.flood-priority-row {
+  display: flex;
+  width: 100%;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.flood-priority-row.is-selected {
+  border-color: rgba(244, 63, 94, 0.45);
+}
+
+.flood-rank {
+  display: grid;
+  place-items: center;
+  flex: 0 0 23px;
+  height: 23px;
+  border-radius: 7px;
+  background: rgba(244, 63, 94, 0.16);
+  color: #fecdd3;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+}
+
+.flood-priority-body,
+.flood-priority-top {
+  display: block;
+  min-width: 0;
+}
+
+.flood-priority-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.65rem;
+}
+
+.flood-priority-top code {
+  color: var(--text-muted);
+  font-size: 0.6rem;
+}
+
+.flood-conf {
+  color: #a7f3d0;
+  font-size: 0.58rem;
+}
+
+.flood-priority-reason {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-secondary);
+  font-size: 0.61rem;
+  line-height: 1.4;
+}
+
+.flood-limits {
+  margin-top: 9px;
+  padding-left: 17px;
+  list-style: disc;
+}
+
+.flood-limits li,
+.flood-attribution {
+  color: var(--text-secondary);
+  font-size: 0.63rem;
+  line-height: 1.5;
+}
+
+.flood-note-warn {
+  color: #fbbf24;
+}
+
+.flood-map-reopen {
+  position: fixed;
+  z-index: 31;
+  top: 70px;
+  right: 16px;
+}
+
+@media (max-width: 960px) {
+  .flood-drawer {
+    top: 70px;
+    bottom: 12px;
+    left: 10px;
+    width: min(390px, calc(100vw - 20px));
+  }
+
+  .flood-map-reopen {
+    top: 68px;
+    right: 10px;
+  }
+}
+
+@media (max-width: 560px) {
+  .flood-drawer {
+    top: 70px;
+    bottom: 52px;
+    left: 8px;
+    width: calc(100vw - 16px);
+  }
+}

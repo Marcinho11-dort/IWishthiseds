@@ -32,7 +32,7 @@ import { asset } from '../lib/asset'
 import { tourSfx } from '../lib/tourSfx'
 import { NuraRobot3D, preloadNuraModel, type NuraEmotion, type NuraGesture } from './three/NuraRobot3D'
 
-const RECENT_ROUTES_KEY = 'agropulse_nura_recent_routes_v1'
+const RECENT_ROUTES_KEY = 'agropulse_nura_recent_routes_v2'
 
 function clampNum(v: number, lo: number, hi: number): number {
   return Math.min(hi, Math.max(lo, v))
@@ -144,21 +144,7 @@ const CLIENT_FALLBACK_LINES: Partial<Record<Lang, DynamicTourPlan[]>> = {
           speech: 'Rejada poda sonini o‘zgartirib, yem necha to‘liq kunga yetishini darhol hisoblaymiz.',
         },
         {
-          id: 'fb_uz_4_vis',
-          route: '/vision',
-          nav_testid: 'nav-vision',
-          target_selector: '[data-testid="vision-run-btn"], [data-testid="vision-visual-stage"]',
-          secondary_selector: '[data-testid="vision-visual-stage"]',
-          action_type: 'vision_scan',
-          emotion: 'thinking',
-          pasture_id: 'central_kyzylkum',
-          month_index: 6,
-          head_count: 350,
-          title: 'Vision AI tahlili',
-          speech: 'Vision AI maydon surati orqali yashil qoplam va xavfsiz yuklamani soniyada baholaydi.',
-        },
-        {
-          id: 'fb_uz_5_map',
+          id: 'fb_uz_4_map',
           route: '/map',
           nav_testid: 'nav-map',
           target_selector: '.pasture-panel, [data-testid="pasture-map"]',
@@ -302,21 +288,7 @@ const CLIENT_FALLBACK_LINES: Partial<Record<Lang, DynamicTourPlan[]>> = {
           speech: 'In the Planner, adjust herd size to see exact safe grazing days and when to rotate.',
         },
         {
-          id: 'fb_en_4_vis',
-          route: '/vision',
-          nav_testid: 'nav-vision',
-          target_selector: '[data-testid="vision-run-btn"], [data-testid="vision-visual-stage"]',
-          secondary_selector: '[data-testid="vision-visual-stage"]',
-          action_type: 'vision_scan',
-          emotion: 'thinking',
-          pasture_id: 'central_kyzylkum',
-          month_index: 6,
-          head_count: 350,
-          title: 'Vision AI Diagnostics',
-          speech: 'Vision AI scans field grass photos to estimate biomass density and safe stocking limits.',
-        },
-        {
-          id: 'fb_en_5_map',
+          id: 'fb_en_4_map',
           route: '/map',
           nav_testid: 'nav-map',
           target_selector: '.pasture-panel, [data-testid="pasture-map"]',
@@ -995,7 +967,8 @@ export function DemoTourOverlay({
 
       let recentRoutes: string[] = []
       try {
-        recentRoutes = JSON.parse(sessionStorage.getItem(RECENT_ROUTES_KEY) || '[]') as string[]
+        recentRoutes = (JSON.parse(sessionStorage.getItem('agropulse_nura_recent_routes_v1') || '[]') as string[])
+          .filter((route) => route !== '/vision')
       } catch {
         recentRoutes = []
       }
@@ -1329,9 +1302,6 @@ export function DemoTourOverlay({
             sortBtn.click()
             tourSfx.playButtonPress()
           }
-        } else if (act === 'vision_scan' && step.route === '/vision') {
-          window.dispatchEvent(new CustomEvent('nura:vision-action'))
-          tourSfx.playButtonPress()
         } else if (act === 'step_360' && step.route === '/field') {
           window.dispatchEvent(new CustomEvent('nura:pano-action', { detail: { deltaDeg: 75 } }))
         } else if (act === 'lab_inspect' && step.route === '/lab') {
@@ -1353,7 +1323,7 @@ export function DemoTourOverlay({
       const primaryGesture: NuraGesture =
         step.action_type === 'slide_herd'
           ? 'slide'
-          : step.action_type === 'vision_scan' || step.action_type === 'click_compare' || step.action_type === 'toggle_map_layer'
+          : step.action_type === 'click_compare' || step.action_type === 'toggle_map_layer'
             ? 'press'
             : 'point'
 
@@ -1367,7 +1337,7 @@ export function DemoTourOverlay({
             setEmotion(step.emotion || 'pointing')
             setGesture(primaryGesture)
             tourSfx.playLaserLock()
-            if (step.action_type === 'vision_scan' || step.action_type === 'click_compare' || step.action_type === 'toggle_map_layer') {
+            if (step.action_type === 'click_compare' || step.action_type === 'toggle_map_layer') {
               setPressPulseKey((k) => k + 1)
               tourSfx.playButtonPress()
             }

@@ -23,11 +23,6 @@ from app.tts import (
     list_tts_engines,
 )
 
-TINY_PNG_B64 = (
-    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
-)
-
-
 def _client() -> TestClient:
     return TestClient(app)
 
@@ -286,7 +281,7 @@ def test_gemini_chat_sse_stream_thought_signature_and_nura_readonly(monkeypatch)
     orchestrator.registry.end(req_ro)
 
 
-def test_gemini_error_mapping_vision_stt_tts_and_telegram(monkeypatch):
+def test_gemini_error_mapping_stt_tts_and_telegram(monkeypatch):
     monkeypatch.setattr(config.cfg, "LLM_PROVIDER", "gemini")
     monkeypatch.setattr(config.cfg, "GEMINI_API_KEY", "dummy-gemini-key")
 
@@ -315,35 +310,7 @@ def test_gemini_error_mapping_vision_stt_tts_and_telegram(monkeypatch):
             asyncio.run(run_status_case(mock_obj))
         assert exc_info.value.code == expected_code
 
-    # 2. Vision contract
-    vis_json = json.dumps({
-        "cover_grade": "A",
-        "estimated_biomass_kg_ha": 1820,
-        "recommended_rest_days": 14,
-        "grazing_verdict": "GRAZE_NOW",
-        "dominant_species_guess": "Festuca valesiaca",
-        "soil_crust_diagnosis": "No salt crust visible",
-        "toxic_or_invasive_alert": "None detected",
-        "agronomist_summary": "Healthy high-cover sward (powered by Google Gemini).",
-        "action_steps": ["Graze 350 sheep cleanly."],
-    })
-    vis_transport = httpx.MockTransport(
-        lambda _r: httpx.Response(200, json={"steps": [{"type": "model_output", "content": [{"type": "text", "text": vis_json}]}]})
-    )
-    vis_res = asyncio.run(
-        innovation.analyze_vision_photo(
-            TINY_PNG_B64,
-            "image/png",
-            "zaamin_alpine",
-            {"green_cover_pct": 66},
-            transport=vis_transport,
-        )
-    )
-    assert vis_res["ok"] is True
-    assert vis_res["diagnosis"]["grazing_verdict"] == "GRAZE_NOW"
-    assert "gemini" not in vis_res["diagnosis"]["agronomist_summary"].lower()
-
-    # 3. STT contract (/v1beta/interactions)
+    # 2. STT contract (/v1beta/interactions)
     def stt_handler(req: httpx.Request) -> httpx.Response:
         assert "/v1beta/interactions" in str(req.url)
         return httpx.Response(200, json={"steps": [{"type": "model_output", "content": [{"type": "text", "text": "Zomin yaylovi"}]}]})
@@ -357,7 +324,7 @@ def test_gemini_error_mapping_vision_stt_tts_and_telegram(monkeypatch):
     )
     assert stt_out["text"] == "Zomin yaylovi"
 
-    # 4. TTS contract (/v1beta/interactions -> audio/wav)
+    # 3. TTS contract (/v1beta/interactions -> audio/wav)
     fake_wav = b"RIFF\x24\x00\x00\x00WAVEfmt "
     def tts_handler(req: httpx.Request) -> httpx.Response:
         assert "/v1beta/interactions" in str(req.url)
@@ -378,7 +345,7 @@ def test_gemini_error_mapping_vision_stt_tts_and_telegram(monkeypatch):
     tts_res = asyncio.run(prov.synthesize("Salom chorvador"))
     assert tts_res.audio == fake_wav and tts_res.mime == "audio/wav"
 
-    # 5. Telegram AI reply with strict AgroPulse AI persona sanitizer
+    # 4. Telegram AI reply with strict AgroPulse AI persona sanitizer
     tg_transport = httpx.MockTransport(
         lambda _r: httpx.Response(
             200,
@@ -520,7 +487,7 @@ def test_dynamic_tour_plan_endpoint_and_ai_sanitization(monkeypatch):
     from app.pasture import store
 
     c = _client()
-    # 1. Ground-truth telemetry digest + fact sanity + complete 11-route concise fallback tour
+    # 1. Ground-truth telemetry digest + fact sanity + complete 10-route concise fallback tour
     dig = tour_planner._telemetry_digest()
     assert dig["lush_id"] == "boysun_mountains"
     assert dig["arid_id"] == "aralkum_saxaul"
@@ -531,12 +498,12 @@ def test_dynamic_tour_plan_endpoint_and_ai_sanitization(monkeypatch):
 
     monkeypatch.setattr(tour_planner, "build_llm", lambda: llm_mod.MockLLM())
     r1 = c.post("/api/tour/plan", json={"lang": "uz", "seed": 111, "recent_routes": ["/", "/conditions"]})
-    r2 = c.post("/api/tour/plan", json={"lang": "uz", "seed": 999, "recent_routes": ["/", "/conditions", "/planner", "/vision", "/map"]})
+    r2 = c.post("/api/tour/plan", json={"lang": "uz", "seed": 999, "recent_routes": ["/", "/conditions", "/planner", "/map"]})
     assert r1.status_code == 200 and r2.status_code == 200
     d1, d2 = r1.json(), r2.json()
     assert d1["ok"] is True and d1["source"] == "dynamic_fallback"
-    assert len(d1["stops"]) == 11 and len(d2["stops"]) == 11
-    expected_routes = {"/", "/conditions", "/planner", "/compare", "/map", "/field", "/vision", "/hub", "/lab", "/sources", "/settings"}
+    assert len(d1["stops"]) == 10 and len(d2["stops"]) == 10
+    expected_routes = {"/", "/conditions", "/planner", "/compare", "/map", "/field", "/hub", "/lab", "/sources", "/settings"}
     assert {st["route"] for st in d1["stops"]} == expected_routes
     for st in d1["stops"]:
         assert st["route"] in tour_planner.SITE_MODULES
@@ -554,7 +521,7 @@ def test_dynamic_tour_plan_endpoint_and_ai_sanitization(monkeypatch):
         async def complete(self, messages, tools):
             payload = {
                 "stops": [
-                    {"route": "/vision", "title": "Vision AI", "speech": "Upload grass photos to measure canopy cover instantly.", "pasture_id": "bogus_id", "month_index": 99, "head_count": 300, "action_type": "invalid_act", "emotion": "happy"},
+                    {"route": "/not-a-page", "title": "Unknown", "speech": "This route should be discarded by the sanitizer.", "pasture_id": "bogus_id"},
                     {"route": "/planner", "title": "Planner", "speech": "Slide herd count to check safe grazing days.", "pasture_id": "nuratau_piedmont", "month_index": 6, "head_count": 450, "action_type": "slide_herd", "emotion": "talking"},
                     {"route": "/map", "title": "3D Atlas", "speech": "Explore relief, springs, and live satellite fire alerts.", "pasture_id": "zaamin_alpine", "month_index": 6, "head_count": 350, "action_type": "toggle_map_layer", "emotion": "pointing"},
                     {"route": "/conditions", "title": "Conditions", "speech": "See pastures with steep greenness drops first.", "pasture_id": "nuratau_piedmont", "month_index": 6, "head_count": 350, "action_type": "select_row", "emotion": "thinking"},
@@ -571,12 +538,10 @@ def test_dynamic_tour_plan_endpoint_and_ai_sanitization(monkeypatch):
     assert r_ai.status_code == 200
     dai = r_ai.json()
     assert dai["source"] == "gemini"
-    assert len(dai["stops"]) == 11
+    assert len(dai["stops"]) == 10
     first = dai["stops"][0]
-    assert first["route"] == "/vision"
-    assert first["nav_testid"] == "nav-vision"
-    assert first["target_selector"] == tour_planner.SITE_MODULES["/vision"]["target_selector"]
-    assert first["action_type"] in tour_planner.SITE_MODULES["/vision"]["action_types"]
+    assert first["route"] == "/planner"
+    assert first["action_type"] in tour_planner.SITE_MODULES[first["route"]]["action_types"]
     assert 0 <= first["month_index"] <= 11
     assert first["pasture_id"] in store.active.by_id
 
@@ -914,7 +879,7 @@ def test_open_science_free_apis_and_cdse_multi_index(tmp_path, monkeypatch):
     monkeypatch.setattr(open_science, "CACHE_DIR", tmp_path / "open_science_cache")
     monkeypatch.setattr(cfg_mod := config.cfg, "COPERNICUS_CLIENT_ID", "demo-cdse-id")
     monkeypatch.setattr(cfg_mod, "COPERNICUS_CLIENT_SECRET", "demo-cdse-secret")
-    monkeypatch.setattr(cfg_mod, "PLANTNET_API_KEY", "demo-plantnet-free")
+    monkeypatch.setattr(cfg_mod, "NASA_FIRMS_MAP_KEY", "demo-firms-key")
     monkeypatch.setattr(sentinel, "_CDSE_TOKEN", None)
 
     def handler(req: httpx.Request) -> httpx.Response:
@@ -953,20 +918,6 @@ def test_open_science_free_apis_and_cdse_multi_index(tmp_path, monkeypatch):
                 "results": [
                     {"species": "Poa bulbosa", "family": "Poaceae", "year": 2024, "decimalLatitude": 39.96, "decimalLongitude": 68.42},
                     {"species": "Peganum harmala", "family": "Nitrariaceae", "year": 2025, "decimalLatitude": 39.95, "decimalLongitude": 68.41},
-                ],
-            })
-        if "my-api.plantnet.org" in url:
-            return httpx.Response(200, json={
-                "remainingIdentificationRequests": 499,
-                "results": [
-                    {
-                        "score": 0.87,
-                        "species": {
-                            "scientificNameWithoutAuthor": "Peganum harmala",
-                            "commonNames": ["Harmal", "Isiriq"],
-                            "family": {"scientificNameWithoutAuthor": "Nitrariaceae"},
-                        },
-                    }
                 ],
             })
         if "identity.dataspace.copernicus.eu" in url:
@@ -1026,12 +977,3 @@ def test_open_science_free_apis_and_cdse_multi_index(tmp_path, monkeypatch):
     assert r_cdse.status_code == 200
     assert r_cdse.json()["token_ok"] is True
     assert r_cdse.json()["sample_indices"] == {"ndvi": 0.44, "ndwi": -0.18, "ndmi": 0.12}
-
-    async def _run_pn():
-        res = await open_science.identify_plantnet_species(TINY_PNG_B64, "image/png")
-        assert res["configured"] is True
-        assert res["used"] is True
-        assert res["matches"][0]["scientific_name"] == "Peganum harmala"
-        assert res["matches"][0]["toxic_watch"] is True
-
-    asyncio.run(_run_pn())

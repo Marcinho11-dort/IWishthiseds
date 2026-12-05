@@ -11,7 +11,6 @@ ROUTES = {
     "conditions": "/conditions",
     "map": "/map",
     "lab": "/lab",
-    "vision": "/vision",
     "hub": "/hub",
     "field": "/field",
     "planner": "/planner",
@@ -50,12 +49,6 @@ ROUTE_ALIASES = {
     "diorama": "lab",
     "satellite": "lab",
     "transhumance": "lab",
-    "vision": "vision",
-    "photo": "vision",
-    "camera": "vision",
-    "doctor": "vision",
-    "vision doctor": "vision",
-    "quadrat": "vision",
     "hub": "hub",
     "innovation": "hub",
     "climate": "hub",
@@ -117,7 +110,7 @@ ACTIONS: dict[str, dict[str, Any]] = {
     "navigate": {
         "kind": "ui",
         "implemented": True,
-        "description": "Navigate immediately to any website page: home, conditions, map, lab, vision, hub, field, planner, compare, sources, settings, or about.",
+        "description": "Navigate immediately to any website page: home, conditions, map, lab, hub, field, planner, compare, sources, settings, or about.",
         "parameters": {
             "type": "object",
             "properties": {"route": {"type": "string"}},
@@ -134,19 +127,6 @@ ACTIONS: dict[str, dict[str, Any]] = {
                 "pasture": {"type": "string"},
                 "month_index": {"type": "integer"},
             },
-        },
-    },
-    "openVisionView": {
-        "kind": "ui",
-        "implemented": True,
-        "description": "Open Vision Doctor (/vision) on a specific quadrat inspection view ('original', 'heatmap', or 'wipe') and optional pasture.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "view": {"type": "string", "enum": ["original", "heatmap", "wipe"]},
-                "pasture": {"type": "string"},
-            },
-            "required": ["view"],
         },
     },
     "inspectWaterSource": {
@@ -452,15 +432,6 @@ def validate(name: str, args: dict, ds: PastureDataset, ctx: dict) -> dict:
                 out["month_index"] = _parse_month(args.get("month_index"), ds, cur_month)
         except PastureError as e:
             return {"ok": False, "error": e.code, "message": e.message}
-    elif name == "openVisionView":
-        vw = str(args.get("view") or "original").lower()
-        out["view"] = vw if vw in ("original", "heatmap", "wipe") else "original"
-        if args.get("pasture"):
-            try:
-                p = ds.resolve_pasture(str(args.get("pasture")))
-                out["pasture"] = p["id"]
-            except PastureError as e:
-                return {"ok": False, "error": e.code, "message": e.message}
     elif name == "inspectWaterSource":
         try:
             p = ds.resolve_pasture(str(args.get("pasture") or cur_pasture))

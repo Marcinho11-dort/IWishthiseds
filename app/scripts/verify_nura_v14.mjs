@@ -24,7 +24,6 @@ const ALL_SIDEBAR_TESTIDS = [
   'nav-compare',
   'nav-map',
   'nav-field',
-  'nav-vision',
   'nav-hub',
   'nav-lab',
   'nav-sources',
@@ -41,7 +40,7 @@ const browser = await chromium.launch({
 
 try {
   // =========================================================================
-  // PART A: UZBEK Deep Functional Audit (Sidebar, Chatbot Bug, Settings/Admin, Compare, Vision)
+  // PART A: UZBEK Deep Functional Audit (Sidebar, Chatbot Bug, Settings/Admin, Compare)
   // =========================================================================
   const uzCtx = await browser.newContext({
     viewport: { width: 1280, height: 800 },
@@ -199,12 +198,6 @@ try {
   assert.equal(/\byear_round\b/i.test(fieldAudit.text), false, 'Raw year_round leaked on /field')
   assert.equal(/\bDRY\b/.test(fieldAudit.text), false, 'Raw DRY leaked on /field')
   assert.equal(fieldAudit.overflowX, 0, '/field horizontal overflow at 1280px')
-
-  // Vision check: no raw "Analyze with Gemini Vision" in UZ
-  await uzPage.locator('[data-testid="app-sidebar"] [data-testid="nav-vision"]').click()
-  await uzPage.getByTestId('vision-doctor-page').waitFor({ state: 'visible', timeout: 15000 })
-  const visionText = await uzPage.evaluate(() => document.body.innerText)
-  assert.equal(visionText.includes('Analyze with Gemini Vision'), false, 'Vendor string Analyze with Gemini Vision still shown')
 
   // Screenshot 4 Regression: Settings hides technical vendor terms, removes Leyla, sets UZ->Kore / EN->Ava / RU->Emma defaults
   await uzPage.locator('[data-testid="app-sidebar"] [data-testid="nav-settings"]').click()

@@ -36,8 +36,8 @@ Every push to `main` that touches `app/**` or the deployment workflow runs the w
 3. Wait for the first build (a few minutes). The service URL looks like
    `https://agropulse-uz-api-jdfq.onrender.com`.
 4. Check it: `https://<service>.onrender.com/api/health` must return `{"ok":true,...}`.
-5. Optional: add `GEMINI_API_KEY` in the service's Environment tab to enable live AI chat,
-   vision and speech-to-text. Without it the assistant runs as an explicit test double.
+5. Optional: add `GEMINI_API_KEY` in the service's Environment tab to enable live AI chat
+   and speech-to-text. Without it the assistant runs as an explicit test double.
 
 Free plan notes:
 

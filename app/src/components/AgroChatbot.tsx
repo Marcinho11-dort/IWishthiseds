@@ -5,7 +5,6 @@ import {
   Command,
   Copy,
   FileText,
-  Image as ImageIcon,
   Maximize2,
   MessageSquare,
   Mic,
@@ -92,6 +91,7 @@ export function AgroChatbot() {
   const [soundOn, setSoundOn] = useState(speech.active)
   const [pendingAttach, setPendingAttach] = useState<ChatAttachment | null>(null)
   const [attaching, setAttaching] = useState(false)
+  const [attachmentError, setAttachmentError] = useState<string | null>(null)
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -137,10 +137,13 @@ export function AgroChatbot() {
   }
 
   const handleFileSelect = async (file: File) => {
+    setAttachmentError(null)
     setAttaching(true)
     try {
       const att = await prepareAttachment(file)
       setPendingAttach(att)
+    } catch (error) {
+      setAttachmentError(error instanceof Error ? error.message : 'Could not read the file.')
     } finally {
       setAttaching(false)
     }
@@ -175,11 +178,7 @@ export function AgroChatbot() {
             fontSize: '0.75rem',
           }}
         >
-          {pendingAttach?.previewUrl ? (
-            <img src={pendingAttach.previewUrl} alt="" style={{ width: 28, height: 28, borderRadius: 5, objectFit: 'cover' }} />
-          ) : pendingAttach?.kind === 'image' ? (
-            <ImageIcon size={14} color="var(--meadow)" />
-          ) : (
+          {pendingAttach && (
             <FileText size={14} color="var(--wheat)" />
           )}
           <span style={{ maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -195,6 +194,7 @@ export function AgroChatbot() {
               <X size={13} />
             </button>
           )}
+          {attachmentError && <p role="alert" style={{ margin: 0, color: '#f87171', fontSize: '0.72rem' }}>{attachmentError}</p>}
         </div>
       )}
 
@@ -212,7 +212,7 @@ export function AgroChatbot() {
         <input
           ref={fileRef}
           type="file"
-          accept="image/*,.csv,.geojson,.json,.txt,.md"
+          accept=".csv,.geojson,.json,.txt,.md"
           style={{ display: 'none' }}
           onChange={(e) => {
             const f = e.target.files?.[0]
@@ -336,9 +336,6 @@ export function AgroChatbot() {
           <div key={m.id} className={`chat-msg ${m.role}`} data-testid={`chat-msg-${m.role}`}>
             {m.attachment && (
               <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 6, fontSize: '0.72rem', color: 'var(--meadow-bright)' }}>
-                {m.attachment.previewUrl && (
-                  <img src={m.attachment.previewUrl} alt="" style={{ width: 44, height: 44, borderRadius: 6, objectFit: 'cover', border: '1px solid var(--border-subtle)' }} />
-                )}
                 <span>📎 {m.attachment.name}</span>
               </div>
             )}

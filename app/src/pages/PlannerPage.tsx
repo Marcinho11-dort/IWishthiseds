@@ -5,7 +5,6 @@ import {
   AlertTriangle,
   CheckCircle2,
   CloudRain,
-  Compass,
   DollarSign,
   Download,
   Droplets,
@@ -45,7 +44,6 @@ export function PlannerPage() {
     soilWeather,
     slotErrors,
     retrySlot,
-    setFieldMode,
   } = useApp()
 
   const [rainDelta, setRainDelta] = useState(0)
@@ -125,13 +123,6 @@ export function PlannerPage() {
                 <option key={idx} value={idx}>{monthName(idx)}</option>
               ))}
             </select>
-            <button
-              type="button"
-              className="btn-secondary"
-              onClick={() => { setFieldMode('roam'); navigate('/field') }}
-            >
-              <Compass size={15} /> {t('map.walk360')}
-            </button>
           </div>
         </motion.div>
 

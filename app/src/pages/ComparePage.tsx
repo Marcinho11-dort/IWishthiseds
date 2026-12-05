@@ -10,7 +10,7 @@ import { useApp } from '../lib/store'
 export function ComparePage() {
   const navigate = useNavigate()
   const { prefs, t, monthName } = usePrefs()
-  const { index, selectedId, selectPasture, compareTargetId, setCompareTargetId, compareResult: result, monthIndex, setFieldMode, slotErrors, retrySlot } = useApp()
+  const { index, selectedId, selectPasture, compareTargetId, setCompareTargetId, compareResult: result, monthIndex, slotErrors, retrySlot } = useApp()
   const [sortBy, setSortBy] = useState<'ndvi' | 'forage' | 'risk'>('ndvi')
 
   const compareResult = result?.a.pasture_id === selectedId && result.b.pasture_id === compareTargetId && result.month_index === monthIndex ? result : null
@@ -169,7 +169,7 @@ export function ComparePage() {
                         type="button"
                         className="btn-primary"
                         style={{ padding: '4px 8px', fontSize: '0.72rem' }}
-                        onClick={() => { selectPasture(p.id, false); setFieldMode('roam'); navigate('/field') }}
+                        onClick={() => { selectPasture(p.id, false) }}
                       >
                         <Compass size={12} /> 360°
                       </button>

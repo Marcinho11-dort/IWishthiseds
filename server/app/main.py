@@ -9,10 +9,10 @@ import json
 import httpx
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, Response, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 
-from . import innovation, knowledge, open_science, orchestrator, sentinel, telegram_bot, tour_planner, visits_db
+from . import flood, innovation, knowledge, open_science, orchestrator, sentinel, telegram_bot, tour_planner, visits_db
 from .config import cfg
 from .gemini import GeminiClient, GeminiError, health_registry
 from .llm import build_llm
@@ -70,14 +70,13 @@ def health():
         "tts": {"provider": build_provider().name, "voice": build_provider().voice, "model": build_provider().model},
         "tts_engines": list_tts_engines(),
         "capabilities": caps,
-        "vision_configured": caps["vision"]["configured"],
         "telegram_configured": caps["telegram"]["configured"],
         "telegram_bot": cfg.TELEGRAM_BOT_USERNAME,
         "telegram": {"configured": bool(cfg.TELEGRAM_BOT_TOKEN), "bot": cfg.TELEGRAM_BOT_USERNAME},
         "firms_configured": bool(cfg.NASA_FIRMS_MAP_KEY),
         "firms": {"configured": bool(cfg.NASA_FIRMS_MAP_KEY)},
         "copernicus": {"configured": bool(cfg.COPERNICUS_CLIENT_ID and cfg.COPERNICUS_CLIENT_SECRET)},
-        "plantnet": {"configured": bool(cfg.PLANTNET_API_KEY)},
+        "flood": {"available": flood.available(), "challenge": "Challenge 1 - Sardoba Dam Breach"},
     }
 
 
@@ -85,6 +84,60 @@ def health():
 async def verify_ai_health(probe: bool = Query(default=True)):
     caps = await GeminiClient().probe_capabilities(probe_live=probe)
     return {"ok": True, "capabilities": caps, "llm": llm_status()}
+
+
+# ---------------------------------------------------------------------------
+# Uzspace Challenge 1: Sardoba flood extent and exposed assets
+# ---------------------------------------------------------------------------
+@app.get("/api/flood/summary")
+def flood_summary():
+    try:
+        return flood.summary()
+    except FileNotFoundError as exc:
+        raise HTTPException(404, {"error": "flood_outputs_missing", "message": str(exc)})
+
+
+@app.get("/api/flood/bounds")
+def flood_bounds():
+    try:
+        return flood.bounds()
+    except FileNotFoundError as exc:
+        raise HTTPException(404, {"error": "flood_outputs_missing", "message": str(exc)})
+
+
+@app.get("/api/flood/validation")
+def flood_validation():
+    try:
+        return flood.validation()
+    except FileNotFoundError as exc:
+        raise HTTPException(404, {"error": "flood_outputs_missing", "message": str(exc)})
+
+
+@app.get("/api/flood/priority")
+def flood_priority():
+    try:
+        return {"ok": True, "locations": flood.priority_locations()}
+    except FileNotFoundError as exc:
+        raise HTTPException(404, {"error": "flood_outputs_missing", "message": str(exc)})
+
+
+@app.get("/api/flood/layer/{name}")
+def flood_layer(name: str):
+    if name not in {"aoi", "flood_extent", "exposed_roads", "priority_locations", "validation_points"}:
+        raise HTTPException(404, {"error": "unknown_flood_layer", "message": name})
+    try:
+        return flood.geojson(name)
+    except FileNotFoundError as exc:
+        raise HTTPException(404, {"error": "flood_outputs_missing", "message": str(exc)})
+
+
+@app.get("/api/flood/raster/{name}")
+def flood_raster(name: str):
+    try:
+        path = flood.raster_path(name)
+    except FileNotFoundError as exc:
+        raise HTTPException(404, {"error": "flood_raster_missing", "message": str(exc)})
+    return FileResponse(path, media_type="image/png", headers={"Cache-Control": "public, max-age=3600"})
 
 
 @app.get("/api/pastures")
@@ -447,8 +500,6 @@ class ChatBody(BaseModel):
     dataset_version: str | None = None
     context: dict = {}
     history: list[dict] = []
-    image_b64: str | None = Field(default=None, max_length=6_000_000)
-    image_mime: str | None = Field(default=None, max_length=64)
 
 
 def sse(ev: dict) -> str:
@@ -465,10 +516,6 @@ async def chat(body: ChatBody, request: Request):
         raise HTTPException(409, {"error": "duplicate_request", "message": "Duplicate request ID."})
 
     chat_ctx = dict(body.context or {})
-    if body.image_b64:
-        chat_ctx["image_b64"] = body.image_b64
-        chat_ctx["image_mime"] = body.image_mime or "image/jpeg"
-
     async def gen():
         agen = orchestrator.run(req, body.question, chat_ctx, body.history)
         try:
@@ -615,33 +662,6 @@ async def stt(audio: UploadFile = File(...), lang: str = Form(default="")):
 
 
 # ---- V5 Beyond-Maps Innovation Suite Endpoints ----
-
-class VisionAnalyzeBody(BaseModel):
-    image_b64: str = Field(default="", max_length=8_000_000)
-    mime_type: str = "image/jpeg"
-    pasture_id: str = "zaamin_alpine"
-    cv_metrics: dict = {}
-
-
-@app.post("/api/vision/analyze")
-async def vision_analyze(body: VisionAnalyzeBody):
-    try:
-        return await innovation.analyze_vision_photo(body.image_b64, body.mime_type, body.pasture_id, body.cv_metrics)
-    except PastureError as e:
-        raise HTTPException(400, e.to_dict())
-    except GeminiError as e:
-        h = {"Retry-After": str(int(e.retry_after))} if e.retry_after else {}
-        return JSONResponse(
-            {
-                "ok": False,
-                "error": e.code,
-                "message": e.message,
-                "retry_after": e.retry_after,
-                "cv_metrics": body.cv_metrics,
-            },
-            status_code=e.status,
-            headers=h,
-        )
 
 
 class CarbonBody(BaseModel):

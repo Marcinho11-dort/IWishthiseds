@@ -6,9 +6,7 @@ import {
   Box,
   Calculator,
   CalendarClock,
-  Camera,
   Coins,
-  Compass,
   FileText,
   Search,
   Flame,
@@ -17,7 +15,6 @@ import {
   ArrowUpRight,
   ArrowRightLeft,
   Radio,
-  ScanLine,
   Smartphone,
   Umbrella,
   Wind,
@@ -28,7 +25,6 @@ import { AnimatedNumber } from '../components/KineticUI'
 import { openOfficialAuditPdf } from '../lib/pdfReport'
 import { usePrefs } from '../lib/prefs'
 import { useApp } from '../lib/store'
-import { asset } from '../lib/asset'
 
 const EarthSatelliteHero3D = lazy(() =>
   import('../components/three/EarthSatelliteHero3D').then((m) => ({ default: m.EarthSatelliteHero3D })),
@@ -36,10 +32,7 @@ const EarthSatelliteHero3D = lazy(() =>
 
 type BiomeFilter = 'all' | 'alpine' | 'steppe' | 'desert' | 'oasis'
 
-const FEATURED_STATIONS = ['zaamin_alpine', 'nuratau_piedmont', 'boysun_mountains', 'aidar_arnasay', 'central_kyzylkum', 'ustyurt_muynak']
-
 const MODULES = [
-  { key: 'vision', icon: ScanLine, color: '#2fb880', to: '/vision', testId: 'bento-vision' },
   { key: 'vf', icon: Radio, color: '#4b9ce2', to: '/hub?tab=vf', testId: 'bento-vf' },
   { key: 'fire', icon: Flame, color: '#d95d4a', to: '/hub?tab=fire', testId: 'bento-fire' },
   { key: 'timemachine', icon: History, color: '#2fb880', to: '/hub?tab=timemachine', testId: 'bento-timemachine' },
@@ -61,7 +54,7 @@ function classifyBiome(biome: string, elev: number): BiomeFilter {
 
 export function HomePage({ coverReady }: { coverReady: boolean }) {
   const navigate = useNavigate()
-  const { index, geo, selectedId, setCompareTargetId, selectedDetail, simulation, soilWeather, selectPasture, setFieldMode, monthIndex } = useApp()
+  const { index, geo, selectedId, setCompareTargetId, selectedDetail, simulation, soilWeather, selectPasture, monthIndex } = useApp()
   const { prefs, t, monthName } = usePrefs()
   const [biomeFilter, setBiomeFilter] = useState<BiomeFilter>('all')
 
@@ -92,16 +85,6 @@ export function HomePage({ coverReady }: { coverReady: boolean }) {
   const totalHa = Math.round(pastures.reduce((s, p) => s + p.area_ha, 0))
   const avgNdvi = pastures.length ? pastures.reduce((s, p) => s + p.ndvi, 0) / pastures.length : 0
 
-  const gallery = useMemo(() => {
-    const featured = FEATURED_STATIONS.flatMap(id => pastures.filter(p => p.id === id))
-    const images = new Set<string>()
-    return [...featured, ...pastures].filter(p => {
-      if (!p.panorama || images.has(p.panorama)) return false
-      images.add(p.panorama)
-      return true
-    }).slice(0, 6)
-  }, [pastures])
-
   const filteredZones = useMemo(() => {
     const sorted = [...pastures].sort((a, b) => b.ndvi - a.ndvi)
     const term = query.trim().toLocaleLowerCase()
@@ -110,12 +93,6 @@ export function HomePage({ coverReady }: { coverReady: boolean }) {
       `${p.name} ${p.province}`.toLocaleLowerCase().includes(term)
     )
   }, [pastures, biomeFilter, query])
-
-  const openZone360 = (id: string) => {
-    selectPasture(id, false)
-    setFieldMode('roam')
-    navigate('/field')
-  }
 
   return (
     <div className="atlas-home" data-testid="home-page">
@@ -246,9 +223,6 @@ export function HomePage({ coverReady }: { coverReady: boolean }) {
                   onClick={() => openOfficialAuditPdf(selectedDetail, simulation, soilWeather, prefs.uzsPerUsd, prefs.lang)}>
                   <FileText size={15} /> {t('home.ctaPdf')}
                 </button>}
-                <button type="button" className="btn-primary" onClick={() => navigate('/vision')} data-testid="cta-open-vision">
-                  <ScanLine size={15} /> {t('home.inspectPhoto')}
-                </button>
                 <button type="button" className="btn-secondary" onClick={() => navigate('/hub?tab=fire')} data-testid="cta-open-hub">
                   <Radio size={15} /> {t('home.vfClimate')}
                 </button>
@@ -332,39 +306,7 @@ export function HomePage({ coverReady }: { coverReady: boolean }) {
           </div>
         </div>
 
-        {/* Section 2: Real 360° Uzbekistan Biome Panorama Strip (Click to enter live 360° Photo Sphere) */}
-        {gallery.length > 0 && <section className="atlas-gallery" data-testid="biome-photo-strip">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 10 }}>
-            <div>
-              <h2 className="serif-h2">{t('home.panosTitle')}</h2>
-              <p style={{ margin: '5px 0 0', fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-                {t('home.panosSub')}
-              </p>
-            </div>
-            <button
-              type="button"
-              className="btn-secondary"
-              onClick={() => {
-                setFieldMode('challenge')
-                navigate('/field')
-              }}
-            >
-              <Compass size={14} /> {t('home.geoguessr')}
-            </button>
-          </div>
 
-          <div className="atlas-frames">
-            {gallery.map(item => (
-              <button key={item.id} type="button" className="atlas-frame" data-testid={`photo-biome-${item.id}`}
-                onClick={() => openZone360(item.id)}>
-                <img src={asset(item.panorama)} alt="" loading="lazy" />
-                <span className="atlas-frame-tag"><Compass size={14} /> 360°</span>
-                <span className="atlas-frame-label"><small>{item.province}</small><strong>{item.name}</strong></span>
-                <ArrowUpRight className="atlas-frame-arrow" size={20} />
-              </button>
-            ))}
-          </div>
-        </section>}
 
         {/* Section 3: Unified Hairline Architectural Workspace Grid */}
         <section style={{ display: 'flex', flexDirection: 'column', gap: 14 }} data-testid="home-modules-grid">
@@ -488,14 +430,7 @@ export function HomePage({ coverReady }: { coverReady: boolean }) {
                       onClick={() => { setCompareTargetId(p.id); navigate('/compare') }}>
                       <ArrowRightLeft size={12} /> {t('atlas.compare')}
                     </button>}
-                    <button
-                      type="button"
-                      className="btn-secondary"
-                      style={{ padding: '3px 8px', fontSize: '0.7rem', borderRadius: 6 }}
-                      onClick={() => openZone360(p.id)}
-                    >
-                      <Camera size={11} /> {t('home.view360')}
-                    </button>
+
                   </div>
                 </div>
               )

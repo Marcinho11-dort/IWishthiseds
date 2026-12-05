@@ -46,13 +46,6 @@ export async function executeUiAction(
         nav('/conditions')
         return { ok: true, summary: `Opened Pasture Conditions for ${pid}.` }
       }
-      case 'openVisionView': {
-        const pid = String(args.pasture ?? '')
-        if (pid) app.selectPasture(pid, false)
-        const view = String(args.view ?? 'original')
-        nav(`/vision?view=${encodeURIComponent(view)}`)
-        return { ok: true, summary: `Opened Vision Doctor (${view} view).` }
-      }
       case 'inspectWaterSource': {
         const pid = String(args.pasture ?? app.selectedId)
         app.selectPasture(pid, true)

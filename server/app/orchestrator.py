@@ -25,7 +25,6 @@ Capabilities & Website Structure (24 Uzbekistan Rangeland Zones, 90 Rotational P
   - `home` (/): Overview command page with 3D Landsat 8 orbit, 6 real 360° biome panorama previews, and 24-zone directory.
   - `map` (/map): Full 3D Terrarium DEM & NDVI Atlas across all 24 Uzbekistan rangeland zones, 90 paddocks, 48 water points, and 1-click Official PDF Audit export.
   - `field` (/field): Interactive Real 360° Photographic Panorama Sphere + 3D Satellite DEM Walk + 24-station Steppe GeoGuessr 360°.
-  - `vision` (/vision): Pasture Vision Doctor — smartphone quadrat RGB ExG/VARI segmentation + AgroPulse AI botanical & biomass diagnosis.
   - `hub` (/hub): Climate & Herd Operations Hub:
     - `vf`: Virtual Fencing Solar Collars + Live THI Heat Stress & 7-Day GDD Grass Growth
     - `fire`: Live 72h Steppe Wildfire FWI & Dry-Fuel Early Warning Radar (+ NASA FIRMS VIIRS ready)
@@ -43,7 +42,7 @@ Capabilities & Website Structure (24 Uzbekistan Rangeland Zones, 90 Rotational P
 Rules:
 - ALWAYS use tools when answering data questions or opening sections.
 - Every number MUST come from a tool result or attached user file. Never fabricate NDVI, biomass, carbon, payouts, or FWI values.
-- If the user attaches a file or photo analysis summary, analyze it thoroughly and give clear agronomic next steps."""
+- Only describe the pages and functions listed above as available in this app."""
 
 
 @dataclass
@@ -178,11 +177,8 @@ async def run(req: Req, question: str, ctx: dict, history: list[dict]) -> AsyncI
         attachment = str(ctx.get("attachment_context") or "").strip()
         user_payload = question[:1400] if is_mock else f"{question[:1400]}\n{_ctx_line(ctx, ds)}"
         if attachment and not is_mock:
-            user_payload += f"\n[Attached File/Image Telemetry]\n{attachment[:2400]}"
+            user_payload += f"\n[Attached File]\n{attachment[:2400]}"
         user_turn: dict = {"role": "user", "content": user_payload}
-        if ctx.get("image_b64"):
-            user_turn["image_b64"] = str(ctx["image_b64"])
-            user_turn["image_mime"] = str(ctx.get("image_mime") or "image/jpeg")
         messages.append(user_turn)
 
         yield {"event": "status", "state": "thinking"}

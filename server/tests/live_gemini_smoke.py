@@ -5,18 +5,15 @@ Outputs structured telemetry (never secrets) to the scratch directory JSON path.
 from __future__ import annotations
 
 import asyncio
-import base64
 import json
 from pathlib import Path
 import sys
 import time
 
 SERVER_ROOT = Path(__file__).resolve().parents[1]
-PROJECT_ROOT = SERVER_ROOT.parent
 if str(SERVER_ROOT) not in sys.path:
     sys.path.insert(0, str(SERVER_ROOT))
 
-from app import innovation  # noqa: E402
 from app.config import cfg  # noqa: E402
 from app.gemini import GeminiClient, GeminiError  # noqa: E402
 from app.llm import GeminiLLM  # noqa: E402
@@ -35,7 +32,6 @@ async def run_smoke() -> dict:
         "key_configured": bool(cfg.GEMINI_API_KEY),
         "models": {
             "chat": cfg.GEMINI_CHAT_MODEL,
-            "vision": cfg.GEMINI_VISION_MODEL,
             "stt": cfg.GEMINI_STT_MODEL,
             "tts": cfg.GEMINI_TTS_MODEL,
             "tts_voice": cfg.GEMINI_TTS_VOICE,
@@ -109,33 +105,7 @@ async def run_smoke() -> dict:
         "raw_step_types": [s.get("type") for s in fc_resp.raw_steps],
     }
 
-    # 4. Vision on sample photo
-    sample_photo = PROJECT_ROOT / "app" / "public" / "samples" / "zaamin_meadow.jpg"
-    img_b64 = base64.b64encode(sample_photo.read_bytes()).decode("ascii")
-    t0 = time.monotonic()
-    vis = await innovation.analyze_vision_photo(
-        image_b64=img_b64,
-        mime_type="image/jpeg",
-        pasture_id="zaamin_alpine",
-        cv_metrics={
-            "exg_mean": 0.24,
-            "vari_mean": 0.16,
-            "gli_mean": 0.19,
-            "green_cover_pct": 66,
-            "dry_litter_pct": 16,
-            "bare_soil_pct": 16,
-            "salinity_crust_pct": 2,
-        },
-    )
-    report["checks"]["vision"] = {
-        "ok": bool(vis.get("ok") and vis.get("diagnosis", {}).get("grazing_verdict")),
-        "latency_ms": round((time.monotonic() - t0) * 1000),
-        "verdict": vis.get("diagnosis", {}).get("grazing_verdict"),
-        "cover_grade": vis.get("diagnosis", {}).get("cover_grade"),
-        "model_used": vis.get("model_used"),
-    }
-
-    # 5. TTS across EN / RU / UZ
+    # 4. TTS across EN / RU / UZ
     tts_samples = {
         "en": "Zaamin Alpine meadow has 24 sustainable grazing days.",
         "ru": "На пастбище Заамин корма хватит на двадцать четыре дня.",
@@ -160,7 +130,7 @@ async def run_smoke() -> dict:
             en_wav_bytes = res.audio
     report["checks"]["tts"] = tts_results
 
-    # 6. STT on generated WAV audio
+    # 5. STT on generated WAV audio
     t0 = time.monotonic()
     stt_res = await GeminiClient().transcribe_audio(
         audio_bytes=en_wav_bytes,
@@ -178,7 +148,6 @@ async def run_smoke() -> dict:
         report["checks"]["chat_plain"]["ok"]
         and report["checks"]["chat_stream"]["ok"]
         and report["checks"]["chat_function_call"]["ok"]
-        and report["checks"]["vision"]["ok"]
         and all(v["ok"] for v in tts_results.values())
         and report["checks"]["stt"]["ok"]
     )

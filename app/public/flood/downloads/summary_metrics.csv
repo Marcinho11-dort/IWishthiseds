@@ -1,0 +1,10 @@
+metric,value,unit,notes
+likely_newly_flooded_area,12340.03,ha,Directional VV decrease <= -2.0 dB and post-event VV <= -14.0 dB; permanent_water_mask == 1 excluded; EPSG:32642.
+potentially_exposed_cropland,6659.9,ha,Flood mask intersected with ESA WorldCover 2020 class 40 (cropland_mask_2020.tif == 1).
+potentially_exposed_drivable_roads,42.171,km,is_drivable == True; road geometry clipped to flood extent; indicative because OSM postdates May 2020.
+potentially_exposed_all_roads,94.55,km,All highway classes; see exposed_roads_by_class.csv for the per-class breakdown.
+diag_correctly_detected_flooding,10,count,"Reference=flooded / map=flooded, from the 36 diagnostic validation points."
+diag_false_positives,0,count,Reference=non_flooded / map=flooded.
+diag_missed_flooding,4,count,Reference=flooded / map=non_flooded.
+diag_correctly_non_flooded,14,count,Reference=non_flooded / map=non_flooded.
+diag_uncertain_cases,8,count,Reference label uncertain; counted separately and never used for threshold tuning.

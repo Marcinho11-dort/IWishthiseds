@@ -1,0 +1,531 @@
+{
+  "ok": true,
+  "available": true,
+  "dataset": {
+    "challenge": "Uzspace Hackathon 2026 - Challenge 1: Flood Impact Analysis",
+    "event": "Sardoba Dam Breach, Syrdarya Region, Uzbekistan",
+    "breach_date": "2020-05-01",
+    "pre_sar_date": "2020-04-23",
+    "post_sar_date": "2020-05-05",
+    "crs": "EPSG:32642",
+    "grid": {
+      "width": 2903,
+      "height": 3018,
+      "pixel_m": 10.0
+    }
+  },
+  "metrics": {
+    "likely_newly_flooded_area": {
+      "value": 12340.03,
+      "unit": "ha",
+      "notes": "Directional VV decrease <= -2.0 dB and post-event VV <= -14.0 dB; permanent_water_mask == 1 excluded; EPSG:32642."
+    },
+    "potentially_exposed_cropland": {
+      "value": 6659.9,
+      "unit": "ha",
+      "notes": "Flood mask intersected with ESA WorldCover 2020 class 40 (cropland_mask_2020.tif == 1)."
+    },
+    "potentially_exposed_drivable_roads": {
+      "value": 42.171,
+      "unit": "km",
+      "notes": "is_drivable == True; road geometry clipped to flood extent; indicative because OSM postdates May 2020."
+    },
+    "potentially_exposed_all_roads": {
+      "value": 94.55,
+      "unit": "km",
+      "notes": "All highway classes; see exposed_roads_by_class.csv for the per-class breakdown."
+    },
+    "diag_correctly_detected_flooding": {
+      "value": 10,
+      "unit": "count",
+      "notes": "Reference=flooded / map=flooded, from the 36 diagnostic validation points."
+    },
+    "diag_false_positives": {
+      "value": 0,
+      "unit": "count",
+      "notes": "Reference=non_flooded / map=flooded."
+    },
+    "diag_missed_flooding": {
+      "value": 4,
+      "unit": "count",
+      "notes": "Reference=flooded / map=non_flooded."
+    },
+    "diag_correctly_non_flooded": {
+      "value": 14,
+      "unit": "count",
+      "notes": "Reference=non_flooded / map=non_flooded."
+    },
+    "diag_uncertain_cases": {
+      "value": 8,
+      "unit": "count",
+      "notes": "Reference label uncertain; counted separately and never used for threshold tuning."
+    }
+  },
+  "validation": {
+    "points": [
+      {
+        "point_id": "VAL-01",
+        "suggested_label": "flooded",
+        "model_output": "flooded",
+        "category": "correctly_detected_flooding",
+        "lon": 68.533266,
+        "lat": 40.607527,
+        "stratum": "flooded_cropland",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      },
+      {
+        "point_id": "VAL-02",
+        "suggested_label": "flooded",
+        "model_output": "flooded",
+        "category": "correctly_detected_flooding",
+        "lon": 68.541792,
+        "lat": 40.536031,
+        "stratum": "flooded_cropland",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      },
+      {
+        "point_id": "VAL-03",
+        "suggested_label": "flooded",
+        "model_output": "flooded",
+        "category": "correctly_detected_flooding",
+        "lon": 68.492723,
+        "lat": 40.607446,
+        "stratum": "flooded_cropland",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      },
+      {
+        "point_id": "VAL-04",
+        "suggested_label": "flooded",
+        "model_output": "non_flooded",
+        "category": "missed_flooding",
+        "lon": 68.226875,
+        "lat": 40.546425,
+        "stratum": "flooded_cropland",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      },
+      {
+        "point_id": "VAL-05",
+        "suggested_label": "flooded",
+        "model_output": "flooded",
+        "category": "correctly_detected_flooding",
+        "lon": 68.518109,
+        "lat": 40.512511,
+        "stratum": "flooded_other",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      },
+      {
+        "point_id": "VAL-06",
+        "suggested_label": "flooded",
+        "model_output": "non_flooded",
+        "category": "missed_flooding",
+        "lon": 68.443868,
+        "lat": 40.540466,
+        "stratum": "flooded_cropland",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      },
+      {
+        "point_id": "VAL-07",
+        "suggested_label": "flooded",
+        "model_output": "non_flooded",
+        "category": "missed_flooding",
+        "lon": 68.455966,
+        "lat": 40.563046,
+        "stratum": "flooded_cropland",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      },
+      {
+        "point_id": "VAL-08",
+        "suggested_label": "flooded",
+        "model_output": "flooded",
+        "category": "correctly_detected_flooding",
+        "lon": 68.476331,
+        "lat": 40.526744,
+        "stratum": "flooded_cropland",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      },
+      {
+        "point_id": "VAL-09",
+        "suggested_label": "flooded",
+        "model_output": "flooded",
+        "category": "correctly_detected_flooding",
+        "lon": 68.533869,
+        "lat": 40.554828,
+        "stratum": "flooded_other",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      },
+      {
+        "point_id": "VAL-10",
+        "suggested_label": "flooded",
+        "model_output": "flooded",
+        "category": "correctly_detected_flooding",
+        "lon": 68.376155,
+        "lat": 40.494805,
+        "stratum": "flooded_cropland",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      },
+      {
+        "point_id": "VAL-11",
+        "suggested_label": "flooded",
+        "model_output": "flooded",
+        "category": "correctly_detected_flooding",
+        "lon": 68.50851,
+        "lat": 40.614541,
+        "stratum": "flooded_cropland",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      },
+      {
+        "point_id": "VAL-12",
+        "suggested_label": "flooded",
+        "model_output": "flooded",
+        "category": "correctly_detected_flooding",
+        "lon": 68.538669,
+        "lat": 40.405928,
+        "stratum": "flooded_other",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      },
+      {
+        "point_id": "VAL-13",
+        "suggested_label": "flooded",
+        "model_output": "non_flooded",
+        "category": "missed_flooding",
+        "lon": 68.542382,
+        "lat": 40.518826,
+        "stratum": "flooded_other",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      },
+      {
+        "point_id": "VAL-14",
+        "suggested_label": "flooded",
+        "model_output": "flooded",
+        "category": "correctly_detected_flooding",
+        "lon": 68.528883,
+        "lat": 40.575258,
+        "stratum": "flooded_other",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      },
+      {
+        "point_id": "VAL-15",
+        "suggested_label": "non_flooded",
+        "model_output": "non_flooded",
+        "category": "correctly_non_flooded",
+        "lon": 68.431979,
+        "lat": 40.577975,
+        "stratum": "non_flooded_cropland",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      },
+      {
+        "point_id": "VAL-16",
+        "suggested_label": "non_flooded",
+        "model_output": "non_flooded",
+        "category": "correctly_non_flooded",
+        "lon": 68.230377,
+        "lat": 40.363926,
+        "stratum": "non_flooded_cropland",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      },
+      {
+        "point_id": "VAL-17",
+        "suggested_label": "non_flooded",
+        "model_output": "non_flooded",
+        "category": "correctly_non_flooded",
+        "lon": 68.503386,
+        "lat": 40.444071,
+        "stratum": "non_flooded_cropland",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      },
+      {
+        "point_id": "VAL-18",
+        "suggested_label": "non_flooded",
+        "model_output": "non_flooded",
+        "category": "correctly_non_flooded",
+        "lon": 68.297582,
+        "lat": 40.56084,
+        "stratum": "non_flooded_other",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      },
+      {
+        "point_id": "VAL-19",
+        "suggested_label": "non_flooded",
+        "model_output": "non_flooded",
+        "category": "correctly_non_flooded",
+        "lon": 68.380929,
+        "lat": 40.591586,
+        "stratum": "non_flooded_cropland",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      },
+      {
+        "point_id": "VAL-20",
+        "suggested_label": "non_flooded",
+        "model_output": "non_flooded",
+        "category": "correctly_non_flooded",
+        "lon": 68.419718,
+        "lat": 40.424131,
+        "stratum": "non_flooded_cropland",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      },
+      {
+        "point_id": "VAL-21",
+        "suggested_label": "non_flooded",
+        "model_output": "non_flooded",
+        "category": "correctly_non_flooded",
+        "lon": 68.519361,
+        "lat": 40.369993,
+        "stratum": "non_flooded_cropland",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      },
+      {
+        "point_id": "VAL-22",
+        "suggested_label": "non_flooded",
+        "model_output": "non_flooded",
+        "category": "correctly_non_flooded",
+        "lon": 68.34682,
+        "lat": 40.367976,
+        "stratum": "non_flooded_cropland",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      },
+      {
+        "point_id": "VAL-23",
+        "suggested_label": "non_flooded",
+        "model_output": "non_flooded",
+        "category": "correctly_non_flooded",
+        "lon": 68.235039,
+        "lat": 40.441165,
+        "stratum": "non_flooded_cropland",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      },
+      {
+        "point_id": "VAL-24",
+        "suggested_label": "non_flooded",
+        "model_output": "non_flooded",
+        "category": "correctly_non_flooded",
+        "lon": 68.25036,
+        "lat": 40.420635,
+        "stratum": "non_flooded_cropland",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      },
+      {
+        "point_id": "VAL-25",
+        "suggested_label": "non_flooded",
+        "model_output": "non_flooded",
+        "category": "correctly_non_flooded",
+        "lon": 68.351949,
+        "lat": 40.385843,
+        "stratum": "non_flooded_cropland",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      },
+      {
+        "point_id": "VAL-26",
+        "suggested_label": "non_flooded",
+        "model_output": "non_flooded",
+        "category": "correctly_non_flooded",
+        "lon": 68.356353,
+        "lat": 40.517129,
+        "stratum": "non_flooded_cropland",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      },
+      {
+        "point_id": "VAL-27",
+        "suggested_label": "non_flooded",
+        "model_output": "non_flooded",
+        "category": "correctly_non_flooded",
+        "lon": 68.250009,
+        "lat": 40.367299,
+        "stratum": "non_flooded_cropland",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      },
+      {
+        "point_id": "VAL-28",
+        "suggested_label": "non_flooded",
+        "model_output": "non_flooded",
+        "category": "correctly_non_flooded",
+        "lon": 68.288065,
+        "lat": 40.354926,
+        "stratum": "non_flooded_cropland",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      },
+      {
+        "point_id": "VAL-29",
+        "suggested_label": "uncertain",
+        "model_output": "non_flooded",
+        "category": "uncertain_cases",
+        "lon": 68.469951,
+        "lat": 40.572209,
+        "stratum": "uncertain_other",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      },
+      {
+        "point_id": "VAL-30",
+        "suggested_label": "uncertain",
+        "model_output": "non_flooded",
+        "category": "uncertain_cases",
+        "lon": 68.40577,
+        "lat": 40.361447,
+        "stratum": "uncertain_other",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      },
+      {
+        "point_id": "VAL-31",
+        "suggested_label": "uncertain",
+        "model_output": "flooded",
+        "category": "uncertain_cases",
+        "lon": 68.392634,
+        "lat": 40.525613,
+        "stratum": "uncertain_cropland",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      },
+      {
+        "point_id": "VAL-32",
+        "suggested_label": "uncertain",
+        "model_output": "non_flooded",
+        "category": "uncertain_cases",
+        "lon": 68.388651,
+        "lat": 40.470277,
+        "stratum": "uncertain_other",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      },
+      {
+        "point_id": "VAL-33",
+        "suggested_label": "uncertain",
+        "model_output": "non_flooded",
+        "category": "uncertain_cases",
+        "lon": 68.377144,
+        "lat": 40.400576,
+        "stratum": "uncertain_cropland",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      },
+      {
+        "point_id": "VAL-34",
+        "suggested_label": "uncertain",
+        "model_output": "non_flooded",
+        "category": "uncertain_cases",
+        "lon": 68.492559,
+        "lat": 40.488258,
+        "stratum": "uncertain_cropland",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      },
+      {
+        "point_id": "VAL-35",
+        "suggested_label": "uncertain",
+        "model_output": "non_flooded",
+        "category": "uncertain_cases",
+        "lon": 68.262424,
+        "lat": 40.535486,
+        "stratum": "uncertain_cropland",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      },
+      {
+        "point_id": "VAL-36",
+        "suggested_label": "uncertain",
+        "model_output": "non_flooded",
+        "category": "uncertain_cases",
+        "lon": 68.246695,
+        "lat": 40.611419,
+        "stratum": "uncertain_cropland",
+        "notes": "Self-diagnostic only; not an area-wide accuracy estimate."
+      }
+    ],
+    "counts": {
+      "correctly_detected_flooding": 10,
+      "false_positives": 0,
+      "missed_flooding": 4,
+      "correctly_non_flooded": 14,
+      "uncertain_cases": 8
+    },
+    "total": 36
+  },
+  "priority_count": 12,
+  "roads_by_class": [
+    {
+      "highway": "unclassified",
+      "is_drivable": true,
+      "exposed_km": 26.209
+    },
+    {
+      "highway": "residential",
+      "is_drivable": true,
+      "exposed_km": 6.506
+    },
+    {
+      "highway": "trunk",
+      "is_drivable": true,
+      "exposed_km": 5.78
+    },
+    {
+      "highway": "secondary",
+      "is_drivable": true,
+      "exposed_km": 2.531
+    },
+    {
+      "highway": "living_street",
+      "is_drivable": true,
+      "exposed_km": 0.721
+    },
+    {
+      "highway": "tertiary",
+      "is_drivable": true,
+      "exposed_km": 0.31
+    },
+    {
+      "highway": "primary",
+      "is_drivable": true,
+      "exposed_km": 0.099
+    },
+    {
+      "highway": "trunk_link",
+      "is_drivable": true,
+      "exposed_km": 0.015
+    },
+    {
+      "highway": "track",
+      "is_drivable": false,
+      "exposed_km": 45.851
+    },
+    {
+      "highway": "service",
+      "is_drivable": false,
+      "exposed_km": 6.143
+    },
+    {
+      "highway": "path",
+      "is_drivable": false,
+      "exposed_km": 0.376
+    },
+    {
+      "highway": "footway",
+      "is_drivable": false,
+      "exposed_km": 0.009
+    }
+  ],
+  "method": {
+    "speckle_filter": "3x3 median",
+    "vv_drop_threshold_db": -2.0,
+    "post_vv_water_threshold_db": -14.0,
+    "permanent_water_rule": "permanent_water_mask.tif == 1 excluded",
+    "min_flood_patch_px": 10,
+    "min_flood_patch_ha": 0.1,
+    "road_clip": "road geometry clipped to new_flood_extent polygons",
+    "tuning": "Thresholds chosen on 10 dev_examples.gpkg points only; 36 validation points used only for self-diagnostic reporting."
+  },
+  "limitations": [
+    "Post-event SAR is from 2020-05-05, four days after the 2020-05-01 breach; it is not the instantaneous peak.",
+    "Wet irrigated soil can lower VV backscatter and create false positives; the post-event VV <= -14 dB condition reduces but does not eliminate this.",
+    "OSM road geometry postdates May 2020; road exposure totals are indicative only.",
+    "SAR cannot confirm damage, road closure, or human presence.",
+    "Validation uses 36 self-diagnostic points from Sentinel-2 (2020-04-19 vs 2020-05-04), not an independent area-wide accuracy assessment; the optical reference is one day earlier than the SAR post scene."
+  ],
+  "attribution": [
+    "Contains modified Copernicus Sentinel data [2020], processed via Microsoft Planetary Computer.",
+    "ESA WorldCover 2020 (CC BY 4.0).",
+    "JRC Global Surface Water (EC JRC / Google, Pekel et al., 2016).",
+    "OpenStreetMap contributors, ODbL."
+  ],
+  "outputs": [
+    "outputs/summary_metrics.csv",
+    "outputs/exposed_roads_by_class.csv",
+    "outputs/validation_results.csv",
+    "outputs/priority_locations.csv",
+    "outputs/new_flood_extent.gpkg",
+    "outputs/exposed_roads.gpkg",
+    "outputs/exposed_cropland.tif"
+  ]
+}

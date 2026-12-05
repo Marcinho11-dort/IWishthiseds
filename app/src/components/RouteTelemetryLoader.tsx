@@ -6,7 +6,7 @@ import { usePrefs } from '../lib/prefs'
 import { asset } from '../lib/asset'
 
 const pages: Record<string, string> = {
-  '/': 'nav.overview', '/map': 'nav.map', '/field': 'nav.field', '/vision': 'nav.vision',
+  '/': 'nav.overview', '/map': 'nav.map', '/field': 'nav.field',
   '/lab': 'nav.lab', '/hub': 'nav.hub', '/settings': 'nav.settings',
   '/sources': 'extra.sourcesTitle', '/about': 'extra.aboutTitle',
   '/planner': 'extra.plannerTitle', '/compare': 'extra.compareTitle',
@@ -25,7 +25,7 @@ export function RouteTelemetryLoader() {
     const stage = ref.current
     if (!stage) return
     const animations: Animation[] = []
-    const verticalSeam = pathname === '/field' || pathname === '/vision'
+    const verticalSeam = pathname === '/field'
     stage.querySelectorAll('.transit-leaf').forEach((leaf, i) => {
       const axis = verticalSeam ? 'X' : 'Y'
       const away = `translate${axis}(${i === 0 ? '-103%' : '103%'})`
@@ -49,7 +49,7 @@ export function RouteTelemetryLoader() {
 
   const Icon = pathname === '/field' ? Compass : pathname === '/map' ? Crosshair : pathname === '/lab' ? Layers3 : Aperture
   return (
-    <div className="atlas-transit" data-vertical={pathname === '/field' || pathname === '/vision'} ref={ref} aria-hidden="true" data-testid="route-telemetry-loader">
+    <div className="atlas-transit" data-vertical={pathname === '/field'} ref={ref} aria-hidden="true" data-testid="route-telemetry-loader">
       {[0, 1].map(i => <div className="transit-leaf" key={i}>
         <div className="transit-plate">{station?.panorama && <img src={asset(station.panorama)} alt="" />}<i /></div>
       </div>)}

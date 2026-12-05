@@ -1,0 +1,51 @@
+{
+  "challenge": "Uzspace Hackathon 2026 - Challenge 1: Flood Impact Analysis",
+  "event": "Sardoba Dam Breach, Syrdarya Region, Uzbekistan",
+  "breach_date": "2020-05-01",
+  "pre_sar_date": "2020-04-23",
+  "post_sar_date": "2020-05-05",
+  "pre_scene": "S1A_IW_GRDH_1SDV_20200423T012955_20200423T013020_032248_03BAF3_rtc",
+  "post_scene": "S1A_IW_GRDH_1SDV_20200505T012956_20200505T013021_032423_03C11E_rtc",
+  "crs_analysis": "EPSG:32642",
+  "grid": {
+    "width": 2903,
+    "height": 3018,
+    "pixel_m": 10.0
+  },
+  "method": {
+    "speckle_filter": "3x3 median",
+    "vv_drop_threshold_db": -2.0,
+    "post_vv_water_threshold_db": -14.0,
+    "permanent_water_rule": "permanent_water_mask.tif == 1 excluded",
+    "min_flood_patch_px": 10,
+    "min_flood_patch_ha": 0.1,
+    "road_clip": "road geometry clipped to new_flood_extent polygons",
+    "tuning": "Thresholds chosen on 10 dev_examples.gpkg points only; 36 validation points used only for self-diagnostic reporting."
+  },
+  "metrics": {
+    "likely_newly_flooded_area_ha": 12340.03,
+    "potentially_exposed_cropland_ha": 6659.9,
+    "potentially_exposed_drivable_roads_km": 42.171,
+    "potentially_exposed_all_roads_km": 94.55,
+    "validation_counts": {
+      "correctly_detected_flooding": 10,
+      "false_positives": 0,
+      "missed_flooding": 4,
+      "correctly_non_flooded": 14,
+      "uncertain_cases": 8
+    }
+  },
+  "limitations": [
+    "Post-event SAR is from 2020-05-05, four days after the 2020-05-01 breach; it is not the instantaneous peak.",
+    "Wet irrigated soil can lower VV backscatter and create false positives; the post-event VV <= -14 dB condition reduces but does not eliminate this.",
+    "OSM road geometry postdates May 2020; road exposure totals are indicative only.",
+    "SAR cannot confirm damage, road closure, or human presence.",
+    "Validation uses 36 self-diagnostic points from Sentinel-2 (2020-04-19 vs 2020-05-04), not an independent area-wide accuracy assessment; the optical reference is one day earlier than the SAR post scene."
+  ],
+  "attribution": [
+    "Contains modified Copernicus Sentinel data [2020], processed via Microsoft Planetary Computer.",
+    "ESA WorldCover 2020 (CC BY 4.0).",
+    "JRC Global Surface Water (EC JRC / Google, Pekel et al., 2016).",
+    "OpenStreetMap contributors, ODbL."
+  ]
+}

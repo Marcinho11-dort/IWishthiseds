@@ -998,7 +998,7 @@ export function InnovationHubPage() {
                 >
                   @{tgStatus?.bot_username ?? 'chopon_alertbot'} <ExternalLink size={12} style={{ display: 'inline' }} />
                 </a>{' '}
-                — <code>/start</code> · UZ / EN / RU · Vision AI.
+                — <code>/start</code> · UZ / EN / RU.
               </div>
 
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>

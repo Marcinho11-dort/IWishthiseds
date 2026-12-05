@@ -24,11 +24,76 @@ export interface HealthInfo {
   llm: { provider: string; model: string; is_test_double: boolean; configured: boolean; key_slot: string }
   tts: { provider: string; voice: string }
   tts_engines?: TtsEngineInfo[]
-  vision_configured?: boolean
   telegram_configured?: boolean
   telegram_bot?: string
   firms_configured?: boolean
+  flood?: { available: boolean; challenge: string }
 }
+
+export interface FloodMetric {
+  value: number | string
+  unit: string
+  notes: string
+}
+
+export interface FloodValidationPoint {
+  point_id: string
+  suggested_label: string
+  model_output: string
+  category: string
+  lon: string
+  lat: string
+  stratum: string
+  notes: string
+}
+
+export interface FloodPriorityLocation {
+  location_id: string
+  lat: number
+  lon: number
+  asset_type: string
+  priority_rank: number
+  priority_reason: string
+  confidence: string
+  notes: string
+}
+
+export interface FloodRoadClass {
+  highway: string
+  is_drivable: boolean
+  exposed_km: number
+}
+
+export interface FloodSummary {
+  ok: boolean
+  available: boolean
+  dataset: {
+    challenge: string
+    event: string
+    breach_date: string
+    pre_sar_date: string
+    post_sar_date: string
+    crs: string
+    grid: { width: number; height: number; pixel_m: number }
+  }
+  metrics: Record<string, FloodMetric>
+  validation: { points: FloodValidationPoint[]; counts: Record<string, number>; total: number }
+  priority_count: number
+  priority_locations?: FloodPriorityLocation[]
+  roads_by_class: FloodRoadClass[]
+  method: Record<string, string | number>
+  limitations: string[]
+  attribution: string[]
+  outputs: string[]
+}
+
+export interface FloodBounds {
+  bounds: [number, number, number, number]
+  image_coordinates: [[number, number], [number, number], [number, number], [number, number]]
+  crs: string
+  source_crs: string
+}
+
 
 export interface EconomicsResult {
   ok: boolean
@@ -317,56 +382,6 @@ export interface NasaPowerSummary {
   annual_precip_mm: number
   mean_temp_c: number
   wind_2m_ms: number
-}
-
-export interface VisionCvMetrics {
-  exg_mean: number
-  vari_mean: number
-  gli_mean: number
-  green_cover_pct: number
-  dry_litter_pct: number
-  bare_soil_pct: number
-  salinity_crust_pct: number
-}
-
-export interface PlantNetMatch {
-  scientific_name: string
-  common_names: string[]
-  family: string
-  score_pct: number
-  toxic_watch: boolean
-  toxic_note: string
-}
-
-export interface PlantNetResult {
-  configured: boolean
-  used: boolean
-  provider: string
-  remaining_quota?: number
-  matches: PlantNetMatch[]
-  reason?: string
-}
-
-export interface VisionAnalyzeResult {
-  ok: boolean
-  pasture_id: string
-  pasture_name: string
-  province: string
-  engine_label: string
-  nasa_power: NasaPowerSummary
-  plantnet?: PlantNetResult
-  cv_metrics: VisionCvMetrics
-  diagnosis: {
-    condition_grade: string
-    estimated_biomass_kg_ha: number
-    recommended_sheep_per_ha_30d: number
-    detected_species: string[]
-    toxic_or_invasive_alert: string
-    soil_crust_diagnosis: string
-    grazing_verdict: 'GRAZE_NOW' | 'LIGHT_GRAZE_ONLY' | 'REST_AND_RESEED'
-    agronomist_summary: string
-    action_steps: string[]
-  }
 }
 
 export interface CarbonResult {
@@ -724,7 +739,6 @@ export interface CapabilityHealth {
 export interface HealthInfo {
   capabilities?: {
     chat?: CapabilityHealth
-    vision?: CapabilityHealth
     stt?: CapabilityHealth
     tts?: CapabilityHealth
     telegram?: CapabilityHealth
@@ -828,6 +842,12 @@ async function jsonReq<T>(url: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   health: () => jsonReq<HealthInfo>('/api/health'),
+  floodSummary: () => jsonReq<FloodSummary>('/api/flood/summary'),
+  floodBounds: () => jsonReq<FloodBounds>('/api/flood/bounds'),
+  floodLayer: (name: 'aoi' | 'flood_extent' | 'exposed_roads' | 'priority_locations' | 'validation_points') =>
+    jsonReq<GeoJSON.FeatureCollection>(`/api/flood/layer/${name}`),
+  floodRasterUrl: (name: 'pre_vv.png' | 'post_vv.png' | 'diff_vv.png' | 'flood_mask.png' | 'exposed_cropland.png') =>
+    `${API}/api/flood/raster/${name}`,
   verifyAiHealth: (probe = true) =>
     jsonReq<HealthInfo>(`/api/health/verify-ai?probe=${probe ? 'true' : 'false'}`, { method: 'POST' }),
   adminAuthStatus: () => jsonReq<AdminAuthStatus>('/api/admin/auth-status'),
@@ -944,12 +964,6 @@ export const api = {
   },
   resetDataset: () =>
     jsonReq<{ ok: boolean; version: string }>('/api/ingest/reset', { method: 'POST' }),
-  visionAnalyze: (pasture_id: string, image_b64: string, mime_type: string, cv_metrics: VisionCvMetrics) =>
-    jsonReq<VisionAnalyzeResult>('/api/vision/analyze', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ pasture_id, image_b64, mime_type, cv_metrics }),
-    }),
   carbonCredits: (pasture_id: string, area_ha: number, years: number, carbon_price_usd: number, management: string) =>
     jsonReq<CarbonResult>('/api/innovation/carbon', {
       method: 'POST',

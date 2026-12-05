@@ -29,7 +29,6 @@ class Config:
     GEMINI_BASE_URL = _f("GEMINI_BASE_URL", "https://generativelanguage.googleapis.com")
     GEMINI_API_REVISION = _f("GEMINI_API_REVISION", "2026-05-20")
     GEMINI_CHAT_MODEL = _f("GEMINI_CHAT_MODEL", "gemini-3.5-flash-lite")
-    GEMINI_VISION_MODEL = _f("GEMINI_VISION_MODEL", "gemini-3.5-flash-lite")
     GEMINI_STT_MODEL = _f("GEMINI_STT_MODEL", "gemini-3.5-transcribe")
     GEMINI_TTS_MODEL = _f("GEMINI_TTS_MODEL", "gemini-3.8-flash-lite-tts")
     GEMINI_TTS_VOICE = _f("GEMINI_TTS_VOICE", "Kore")
@@ -43,8 +42,6 @@ class Config:
     # --- Optional Copernicus Data Space (CDSE) Sentinel-2 10m Statistical API ---
     COPERNICUS_CLIENT_ID = _f("COPERNICUS_CLIENT_ID")
     COPERNICUS_CLIENT_SECRET = _f("COPERNICUS_CLIENT_SECRET")
-    # --- Optional Free Pl@ntNet Botanical Vision API (500 req/day free at my.plantnet.org) ---
-    PLANTNET_API_KEY = _f("PLANTNET_API_KEY")
     # --- Owner / server ---
     OWNER_TOKEN = _f("OWNER_TOKEN")                       # empty => owner endpoints loopback-only
     CORS_ORIGINS = list(dict.fromkeys(

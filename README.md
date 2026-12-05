@@ -21,7 +21,6 @@ panoramas, satellite/soil telemetry and a speaking field assistant.
 | `/compare` | Two pastures side by side for the selected month |
 | `/lab` | 3D terrain lab over the DEM |
 | `/field` | 360° field panoramas per zone |
-| `/vision` | Photo-based pasture diagnosis (Gemini vision, optional) |
 | `/hub` | Climate and herd analytics, innovation endpoints |
 | `/sources` | Dataset version, coverage and source disclosures |
 
@@ -31,13 +30,13 @@ panoramas, satellite/soil telemetry and a speaking field assistant.
 | --- | --- |
 | Frontend | React 19 + TypeScript, Vite, MapLibre GL, react-three-fiber / Three.js, `motion` |
 | Backend | FastAPI (Python 3.13), pytest, SSE streaming for the assistant |
-| AI / voice | Gemini (chat, vision, STT), Edge Neural TTS (default), optional ElevenLabs/Fish adapters |
-| Data | OpenStreetMap / satellite tiles, local pasture dataset, optional NASA FIRMS, Copernicus, Pl@ntNet |
+| AI / voice | Gemini chat and speech-to-text, Edge Neural TTS (default), optional ElevenLabs/Fish adapters |
+| Data | OpenStreetMap / satellite tiles, local pasture dataset, optional NASA FIRMS and Copernicus |
 
 ## Layout
 
 ```
-app/        Vite + React frontend (atlas, conditions, planner, 3D lab, field 360, vision)
+app/        Vite + React frontend (atlas, conditions, planner, 3D lab, field 360)
 server/     FastAPI backend (dataset, simulations, assistant, TTS/STT, integrations)
 agents/     agent assignments used to build the project
 brief/      product brief

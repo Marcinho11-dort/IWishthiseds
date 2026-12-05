@@ -6,7 +6,6 @@ import { motion } from 'motion/react'
 import {
   AlertTriangle,
   Building2,
-  Camera,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -36,7 +35,6 @@ import { formatWaterStatus } from '../lib/formatLabels'
 import { exportPasturePassport } from '../lib/passport'
 import { openOfficialAuditPdf } from '../lib/pdfReport'
 import { usePrefs } from '../lib/prefs'
-import { asset } from '../lib/asset'
 import { useApp } from '../lib/store'
 import { buildShepherdBriefingText, useVoiceShepherd } from '../lib/voiceBriefing'
 
@@ -159,8 +157,6 @@ export function PasturePanel() {
 
   const d = selectedDetail
   const ndviColor = d.ndvi >= 0.48 ? '#2fb880' : d.ndvi >= 0.25 ? '#d89b3c' : '#d95d4a'
-  const activeSummary = index.pastures.find((p) => p.id === selectedId)
-  const panoSrc = asset(d.panorama ?? activeSummary?.panorama ?? '/panoramas/zaamin_alpine_360.jpg')
   const activeMonthStr = monthName(monthIndex)
 
   if (!panelOpen) {
@@ -257,37 +253,6 @@ export function PasturePanel() {
             {d.province} · {t('map.nationalZones', { count: index.pastures.length })}
           </div>
           <h2 className="panel-title-serif" data-testid="active-pasture-title">{d.name}</h2>
-
-          {/* Real 360° Photographic Horizon Preview — click to jump straight into interactive 360° sphere */}
-          <button
-            type="button"
-            className="biome-photo-card"
-            onClick={() => {
-              setFieldMode('roam')
-              navigate('/field')
-            }}
-            style={{ width: '100%', height: 108, marginTop: 8, padding: 0, textAlign: 'left', display: 'block' }}
-          >
-            <img src={panoSrc} alt={d.name} className="biome-photo-img" />
-            <div
-              style={{
-                position: 'absolute',
-                inset: 0,
-                background: 'linear-gradient(180deg, rgba(11,13,16,0.08) 20%, rgba(11,13,16,0.84) 100%)',
-                display: 'flex',
-                alignItems: 'flex-end',
-                justifyContent: 'space-between',
-                padding: '8px 10px',
-              }}
-            >
-              <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#f2f0ea', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                <Camera size={13} color="#5ad4a0" /> {t('map.openReal360')}
-              </span>
-              <span className="badge-neutral" style={{ background: 'rgba(11,13,16,0.8)', color: '#f2f0ea' }}>
-                360°
-              </span>
-            </div>
-          </button>
 
           {/* Quick Search + 24-Zone Selector */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8, background: 'var(--bg-deep)', border: '1px solid var(--border-subtle)', borderRadius: 9, padding: '5px 9px' }}>
